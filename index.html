@@ -108,7 +108,7 @@
         </select>
       </div>
 
-      <div class="flex items-center gap-1 sm:gap-2 shrink-0">
+      <div id="mobileActionGroup" class="flex items-center gap-1.5 sm:gap-2 flex-1 sm:flex-initial justify-end min-w-0 ml-2">
         <button onclick="openPwChangeModal()" title="비밀번호 변경" class="hidden sm:flex items-center gap-1 px-2.5 py-2 text-xs font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition">
           <i data-lucide="key-round" class="w-3.5 h-3.5"></i> <span>비번변경</span>
         </button>
@@ -122,20 +122,20 @@
           <i data-lucide="file-up" class="w-3.5 h-3.5"></i> <span>엑셀업로드</span>
           <input type="file" accept=".xlsx,.xls,.csv" onchange="importExcel(event)" class="hidden" />
         </label>
-        <button onclick="exportData()" title="파일로 백업 저장" class="flex items-center gap-1 px-2 sm:px-2.5 py-1.5 sm:py-2 text-[11px] sm:text-xs font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition whitespace-nowrap">
+        <button onclick="exportData()" title="파일로 백업 저장" class="hidden sm:flex items-center gap-1 px-2 sm:px-2.5 py-1.5 sm:py-2 text-[11px] sm:text-xs font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition whitespace-nowrap">
           <i data-lucide="download" class="w-3.5 h-3.5"></i> <span>백업</span>
         </button>
-        <label title="백업 파일 불러오기" class="flex items-center gap-1 px-2 sm:px-2.5 py-1.5 sm:py-2 text-[11px] sm:text-xs font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition cursor-pointer whitespace-nowrap">
+        <label title="백업 파일 불러오기" class="hidden sm:flex items-center gap-1 px-2 sm:px-2.5 py-1.5 sm:py-2 text-[11px] sm:text-xs font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition cursor-pointer whitespace-nowrap">
           <i data-lucide="upload" class="w-3.5 h-3.5"></i> <span>복원</span>
           <input type="file" accept=".json" onchange="importData(event)" class="hidden" />
         </label>
-        <button onclick="openRegisterModal()" class="flex items-center gap-1 px-2 sm:px-3.5 py-1.5 sm:py-2 text-[11px] sm:text-sm font-semibold text-white bg-amber-800 hover:bg-amber-900 rounded-lg shadow-sm transition whitespace-nowrap">
-          <i data-lucide="plus" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i> <span>매물등록</span>
+        <button onclick="openRegisterModal('PROPERTY')" class="flex-1 sm:flex-initial flex items-center justify-center gap-1 px-2.5 sm:px-3.5 py-2 text-xs sm:text-sm font-semibold text-white bg-amber-800 hover:bg-amber-900 rounded-lg shadow-sm transition whitespace-nowrap">
+          <i data-lucide="plus" class="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0"></i> <span>매물등록</span>
         </button>
-        <button onclick="openCustomerModal()" class="flex items-center gap-1 px-2 sm:px-3 py-1.5 sm:py-2 text-[11px] sm:text-sm font-semibold text-amber-950 bg-amber-100 hover:bg-amber-200 border border-amber-300 rounded-lg shadow-2xs transition whitespace-nowrap">
-          <i data-lucide="users" class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-800"></i> <span>손님</span>
+        <button onclick="openCustomerModal()" class="flex-1 sm:flex-initial flex items-center justify-center gap-1 px-2.5 sm:px-3 py-2 text-xs sm:text-sm font-semibold text-amber-950 bg-amber-100 hover:bg-amber-200 border border-amber-300 rounded-lg shadow-2xs transition whitespace-nowrap">
+          <i data-lucide="users" class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-800 shrink-0"></i> <span>손님</span>
         </button>
-        <button onclick="handleLogout()" title="로그아웃" class="flex items-center gap-1 px-2 sm:px-2.5 py-1.5 sm:py-2 text-[11px] sm:text-xs font-bold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-lg transition whitespace-nowrap">
+        <button onclick="handleLogout()" title="로그아웃" class="hidden sm:flex items-center gap-1 px-2 sm:px-2.5 py-1.5 sm:py-2 text-[11px] sm:text-xs font-bold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-lg transition whitespace-nowrap">
           <i data-lucide="log-out" class="w-3.5 h-3.5"></i> <span>로그아웃</span>
         </button>
       </div>
@@ -186,6 +186,29 @@
               계약완료 숨기기
             </label>
           </div>
+          <!-- 네이버 매물처럼 매매 / 전세 / 월세 체크 토글 버튼 -->
+          <div class="flex items-center justify-between gap-1.5 bg-amber-50/90 border border-amber-200/80 px-2 py-1.5 rounded-xl text-[11px]">
+            <span class="font-bold text-amber-950 shrink-0">거래체크</span>
+            <div class="flex items-center gap-1 flex-1 justify-end">
+              <button type="button" id="tradeCheck_매매" onclick="toggleTradeCheck('매매')"
+                class="trade-check-btn px-2 py-1 rounded-lg font-bold border border-slate-300 bg-white text-slate-700 hover:bg-amber-100/60 transition flex items-center gap-1">
+                <span id="tradeChkIcon_매매">☐</span> 매매
+              </button>
+              <button type="button" id="tradeCheck_전세" onclick="toggleTradeCheck('전세')"
+                class="trade-check-btn px-2 py-1 rounded-lg font-bold border border-slate-300 bg-white text-slate-700 hover:bg-amber-100/60 transition flex items-center gap-1">
+                <span id="tradeChkIcon_전세">☐</span> 전세
+              </button>
+              <button type="button" id="tradeCheck_월세" onclick="toggleTradeCheck('월세')"
+                class="trade-check-btn px-2 py-1 rounded-lg font-bold border border-slate-300 bg-white text-slate-700 hover:bg-amber-100/60 transition flex items-center gap-1">
+                <span id="tradeChkIcon_월세">☐</span> 월세
+              </button>
+              <button type="button" id="tradeCheckResetBtn" onclick="resetTradeChecks()"
+                class="px-1.5 py-1 rounded-lg text-[10px] font-semibold text-slate-500 hover:text-slate-800 hover:bg-slate-200/70 transition">
+                해제
+              </button>
+            </div>
+          </div>
+
           <div class="grid grid-cols-4 gap-1 bg-slate-200/70 p-1 rounded-xl text-[11px]">
             <button type="button" data-status-tab="ALL" onclick="setStatusFilter('ALL')" class="status-tab-btn py-1.5 px-1 rounded-lg font-bold bg-slate-900 text-white shadow-xs transition">
               전체 <span id="cnt_ALL" class="text-[10px] opacity-80">0</span>
@@ -201,7 +224,7 @@
             </button>
           </div>
         </div>
-        <div id="propertyList" class="flex-1 overflow-y-auto p-3.5 sm:p-4 space-y-3"></div>
+        <div id="propertyList" class="flex-1 overflow-y-auto px-3.5 pt-3.5 pb-28 sm:px-4 sm:pt-4 md:pb-6 space-y-3"></div>
       </aside>
 
       <section id="mapPanel" class="hidden md:block flex-1 relative map-grid-bg overflow-hidden">
@@ -770,6 +793,32 @@
     </div>
   </div>
 
+  <!-- 6. 매물/손님 기본정보 상세 보기 모달 -->
+  <div id="detailModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs hidden items-end sm:items-center justify-center z-50 sm:p-4">
+    <div class="bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl w-full max-w-2xl overflow-hidden">
+      <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+        <div class="flex items-center gap-2">
+          <h2 id="detailModalTitle" class="text-base font-bold text-slate-900 flex items-center gap-1.5">
+            <i data-lucide="file-text" class="w-4 h-4 text-amber-800"></i> 매물 기본정보 상세
+          </h2>
+          <span id="detailStatusWrap"></span>
+        </div>
+        <button onclick="closeDetailModal()" class="text-slate-400 hover:text-slate-600 p-1">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="detailModalBody" class="p-4 space-y-3 max-h-[82vh] overflow-y-auto text-xs bg-stone-50/50"></div>
+      <div class="px-4 py-3 border-t border-slate-100 bg-white flex items-center justify-end gap-2">
+        <button type="button" id="detailEditBtn" class="px-4 py-2 rounded-xl text-xs font-bold text-amber-950 bg-amber-100 hover:bg-amber-200 border border-amber-300 transition">
+          수정하기
+        </button>
+        <button type="button" onclick="closeDetailModal()" class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-slate-800 hover:bg-slate-900 transition">
+          닫기
+        </button>
+      </div>
+    </div>
+  </div>
+
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
     import { getDatabase, ref, onValue, set } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-database.js";
@@ -853,6 +902,7 @@
     let state = {
       search: '',
       type: 'ALL',
+      checkedTrades: [],
       category: 'ALL',
       status: 'ALL',
       dong: 'ALL',
@@ -1101,13 +1151,66 @@
       }
     }
 
+    let historyGuardInstalled = false;
+
+    function lockSessionHistory() {
+      if (localStorage.getItem(STORAGE_KEYS.AUTH) !== 'true') return;
+      try {
+        history.pushState({ gnRealtorSession: true, ts: Date.now() }, '', location.href);
+      } catch (_) {}
+    }
+
+    function installBackButtonGuard() {
+      if (historyGuardInstalled) return;
+      historyGuardInstalled = true;
+      window.addEventListener('popstate', () => {
+        if (localStorage.getItem(STORAGE_KEYS.AUTH) !== 'true') return;
+
+        // 열려 있는 등록/손님 모달이 있다면 모달만 닫고 로그인 화면으로는 절대 이동하지 않음
+        const regModal = document.getElementById('registerModal');
+        if (regModal && !regModal.classList.contains('hidden')) {
+          closeRegisterModal();
+        }
+        const custModal = document.getElementById('customerModal');
+        if (custModal && !custModal.classList.contains('hidden')) {
+          closeCustomerModal();
+        }
+        const pwModal = document.getElementById('pwChangeModal');
+        if (pwModal && !pwModal.classList.contains('hidden')) {
+          closePwChangeModal();
+        }
+        const detailModal = document.getElementById('detailModal');
+        if (detailModal && !detailModal.classList.contains('hidden')) {
+          closeDetailModal();
+        }
+
+        document.getElementById('loginScreen').classList.add('hidden');
+        const mainApp = document.getElementById('mainApp');
+        mainApp.classList.remove('hidden');
+        mainApp.classList.add('flex');
+        lockSessionHistory();
+      });
+
+      window.addEventListener('pageshow', (event) => {
+        if (event.persisted && localStorage.getItem(STORAGE_KEYS.AUTH) === 'true') {
+          document.getElementById('loginScreen').classList.add('hidden');
+          const mainApp = document.getElementById('mainApp');
+          mainApp.classList.remove('hidden');
+          mainApp.classList.add('flex');
+          lockSessionHistory();
+        }
+      });
+    }
+
     function initAuth() {
       initStaticFormControls();
+      installBackButtonGuard();
       const isLoggedIn = localStorage.getItem(STORAGE_KEYS.AUTH) === 'true';
       if (isLoggedIn) {
         document.getElementById('loginScreen').classList.add('hidden');
         document.getElementById('mainApp').classList.remove('hidden');
         document.getElementById('mainApp').classList.add('flex');
+        lockSessionHistory();
         loadLocalFallback();
         renderProperties();
         initRealtimeSync();
@@ -1126,6 +1229,9 @@
       if (id === 'admin' && pw === getPassword()) {
         err.classList.add('hidden');
         localStorage.setItem(STORAGE_KEYS.AUTH, 'true');
+        try {
+          history.replaceState({ gnRealtorSession: true, ts: Date.now() }, '', location.href);
+        } catch (_) {}
         initAuth();
       } else {
         err.classList.remove('hidden');
@@ -1146,13 +1252,51 @@
       renderProperties();
     };
 
+    function syncTradeCheckButtonsUI() {
+      ['매매', '전세', '월세'].forEach(t => {
+        const checked = state.checkedTrades.includes(t);
+        const btn = document.getElementById(`tradeCheck_${t}`);
+        const icon = document.getElementById(`tradeChkIcon_${t}`);
+        if (icon) icon.textContent = checked ? '☑' : '☐';
+        if (btn) {
+          btn.className = checked
+            ? 'trade-check-btn px-2 py-1 rounded-lg font-bold border border-amber-800 bg-amber-800 text-white shadow-2xs transition flex items-center gap-1'
+            : 'trade-check-btn px-2 py-1 rounded-lg font-bold border border-slate-300 bg-white text-slate-700 hover:bg-amber-100/60 transition flex items-center gap-1';
+        }
+      });
+    }
+
+    window.toggleTradeCheck = function(tradeName) {
+      const idx = state.checkedTrades.indexOf(tradeName);
+      if (idx >= 0) {
+        state.checkedTrades.splice(idx, 1);
+      } else {
+        state.checkedTrades.push(tradeName);
+      }
+      syncTradeCheckButtonsUI();
+      renderProperties();
+    };
+
+    window.resetTradeChecks = function() {
+      state.checkedTrades = [];
+      state.type = 'ALL';
+      const d = document.getElementById('typeFilter');
+      const m = document.getElementById('mobileTypeFilter');
+      if (d) d.value = 'ALL';
+      if (m) m.value = 'ALL';
+      syncTradeCheckButtonsUI();
+      renderProperties();
+    };
+
     window.syncFilterAndRender = function(kind, val) {
       if (kind === 'type') {
         state.type = val;
+        state.checkedTrades = val === 'ALL' ? [] : [val];
         const d = document.getElementById('typeFilter');
         const m = document.getElementById('mobileTypeFilter');
         if (d) d.value = val;
         if (m) m.value = val;
+        syncTradeCheckButtonsUI();
       } else if (kind === 'category') {
         state.category = val;
         const d = document.getElementById('categoryFilter');
@@ -1184,12 +1328,32 @@
       renderProperties();
     };
 
+    function parseManwonAmount(val) {
+      if (!val) return null;
+      const cleaned = String(val).replace(/\(만원\)|만원|,/g, '').trim();
+      if (!cleaned) return null;
+      const n = Number(cleaned);
+      return isNaN(n) ? cleaned : n;
+    }
+
+    function toNaverManwonStr(val) {
+      const parsed = parseManwonAmount(val);
+      if (parsed === null || parsed === '') return '0';
+      if (typeof parsed === 'string') return parsed;
+      if (parsed >= 10000) {
+        const uk = Math.floor(parsed / 10000);
+        const rem = parsed % 10000;
+        return rem > 0 ? `${uk.toLocaleString('ko-KR')}억 ${rem.toLocaleString('ko-KR')}` : `${uk.toLocaleString('ko-KR')}억`;
+      }
+      return parsed.toLocaleString('ko-KR');
+    }
+
     function formatPrice(p) {
-      const dep = p.depositText || '0(만원)';
-      if (p.tradeType === '매매') return `매매 ${dep}`;
-      if (p.tradeType === '전세') return `전세 ${dep}`;
-      const mon = p.monthlyText ? ` / ${p.monthlyText}` : '';
-      return `월세 ${dep}${mon}`;
+      const depNaver = toNaverManwonStr(p.depositText);
+      if (p.tradeType === '매매') return `매매 ${depNaver}`;
+      if (p.tradeType === '전세') return `전세 ${depNaver}`;
+      const monNaver = toNaverManwonStr(p.monthlyText);
+      return `월세 ${depNaver}/${monNaver}`;
     }
 
     function statusBadge(status) {
@@ -1216,7 +1380,11 @@
         if (rType !== state.recordType) return false;
         if (hideSold && p.status === 'SOLD') return false;
         if (state.status !== 'ALL' && p.status !== state.status) return false;
-        if (state.type !== 'ALL' && p.tradeType !== state.type) return false;
+        if (state.checkedTrades.length > 0) {
+          if (!state.checkedTrades.includes(p.tradeType)) return false;
+        } else if (state.type !== 'ALL' && p.tradeType !== state.type) {
+          return false;
+        }
         if (state.category !== 'ALL' && p.category !== state.category) return false;
         if (state.dong !== 'ALL') {
           if (state.dong.startsWith('GU:')) {
@@ -1268,22 +1436,51 @@
           const primaryContact = (p.landlordContacts || []).find(Boolean) || (p.tenantContacts || []).find(Boolean) || (p.agencyContacts || []).find(Boolean) || '';
           const optList = [...(p.options || []), p.customOption].filter(Boolean);
 
+          const mgmtDisplay = p.mgmtFee ? (p.mgmtFee.includes('만원') ? `관리비 ${p.mgmtFee}` : `관리비 ${p.mgmtFee}만원`) : '관리비 미기재';
+          const isCustCard = (p.recordType || 'PROPERTY') === 'CUSTOMER';
+          const firstRoleLabel = isCustCard ? '손님' : '임대인';
+          const secondRoleLabel = isCustCard ? '임대인' : '임차인';
+          const landlordList = (p.landlordContacts || []).filter(Boolean);
+          const tenantList = (p.tenantContacts || []).filter(Boolean);
+          const agencyList = (p.agencyContacts || []).filter(Boolean);
+
+          function formatAlignedContactGroup(list) {
+            if (!list.length) return '';
+            const linked = list.map(item => `<span class="whitespace-nowrap">${linkifyPhones(item)}</span>`);
+            if (linked.length <= 2) {
+              return linked.join(', ');
+            }
+            const firstTwo = linked.slice(0, 2).join(', ');
+            const rest = linked.slice(2).join(', ');
+            return `${firstTwo},<br/>${rest}`;
+          }
+
+          const contactLinesHtml = [
+            landlordList.length ? `<div class="flex items-start gap-1.5"><span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-950 font-bold shrink-0 leading-tight">${firstRoleLabel}</span><div class="text-slate-700 leading-relaxed">${formatAlignedContactGroup(landlordList)}</div></div>` : '',
+            tenantList.length ? `<div class="flex items-start gap-1.5"><span class="px-1.5 py-0.5 rounded bg-sky-100 text-sky-900 font-bold shrink-0 leading-tight">${secondRoleLabel}</span><div class="text-slate-700 leading-relaxed">${formatAlignedContactGroup(tenantList)}</div></div>` : '',
+            agencyList.length ? `<div class="flex items-start gap-1.5"><span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-900 font-bold shrink-0 leading-tight">부동산</span><div class="text-slate-700 leading-relaxed">${formatAlignedContactGroup(agencyList)}</div></div>` : ''
+          ].filter(Boolean).join('');
+
           return `
-            <div onclick="selectProperty('${p.id}')" class="p-3.5 rounded-xl border ${selected ? 'border-amber-700 bg-amber-50/40 shadow-sm' : 'border-slate-200 bg-white hover:border-slate-300'} cursor-pointer transition space-y-2">
+            <div onclick="openDetailModal('${p.id}')" class="p-3.5 rounded-xl border ${selected ? 'border-amber-700 bg-amber-50/40 shadow-sm' : 'border-slate-200 bg-white hover:border-amber-600/60'} cursor-pointer transition space-y-2">
               <div class="flex items-start justify-between gap-2">
                 <div>
                   <div class="flex items-center gap-1.5 flex-wrap">
                     <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-700">${p.dong} · ${p.category}</span>
                     ${statusBadge(p.status)}
+                    <span class="text-[10px] text-amber-800 font-semibold">터치하여 상세보기</span>
                   </div>
-                  <h3 class="text-sm font-bold text-slate-900 mt-1">${p.complexName} <span class="text-xs font-normal text-slate-500">${p.unitInfo || ''}</span></h3>
+                  <h3 class="text-sm font-bold text-slate-900 mt-1">${p.complexName || '단지/건물명 미기재'} <span class="text-xs font-normal text-slate-500">${p.unitInfo || ''}</span></h3>
                 </div>
-                <span class="text-xs font-extrabold text-amber-900 whitespace-nowrap">${formatPrice(p)}</span>
+                <div class="text-right shrink-0">
+                  <div class="text-xs sm:text-sm font-extrabold text-amber-900 whitespace-nowrap">${formatPrice(p)}</div>
+                  <div class="text-[11px] font-semibold text-slate-600 whitespace-nowrap">${mgmtDisplay}</div>
+                </div>
               </div>
-              <div class="text-[11px] text-slate-600 flex items-center justify-between gap-2">
+              <div class="text-[11px] text-slate-600">
                 <span>${areaSummary || '면적 미기재'}</span>
-                <span>${linkifyPhones(primaryContact)}</span>
               </div>
+              ${contactLinesHtml ? `<div class="text-[11px] bg-slate-50 border border-slate-200/80 rounded-lg px-2.5 py-1.5 space-y-1">${contactLinesHtml}</div>` : ''}
               ${optList.length ? `<p class="text-[11px] text-slate-500 truncate">${optList.join(', ')}</p>` : ''}
               ${(p.status === 'IN_PROGRESS' && (p.preContractDate || p.mainContractDate || p.contractLandlord || p.contractTenant || p.jointAgency)) ? `
                 <div class="text-[11px] text-indigo-950 bg-indigo-50/80 border border-indigo-100 px-2.5 py-1.5 rounded-lg space-y-0.5">
@@ -1325,6 +1522,131 @@
     window.selectProperty = function(id) {
       state.selectedId = id;
       renderProperties();
+    };
+
+    window.openDetailModal = function(id) {
+      state.selectedId = id;
+      renderProperties();
+      const p = state.properties.find(x => x.id === id);
+      if (!p) return;
+
+      const isCust = (p.recordType || 'PROPERTY') === 'CUSTOMER';
+      document.getElementById('detailModalTitle').innerHTML = isCust
+        ? '<i data-lucide="users" class="w-4 h-4 text-amber-800"></i> 손님 기본정보 상세'
+        : '<i data-lucide="building-2" class="w-4 h-4 text-amber-800"></i> 매물 기본정보 상세';
+      document.getElementById('detailStatusWrap').innerHTML = statusBadge(p.status);
+
+      const landlordList = (p.landlordContacts || []).filter(Boolean);
+      const tenantList = (p.tenantContacts || []).filter(Boolean);
+      const agencyList = (p.agencyContacts || []).filter(Boolean);
+      const optList = [...(p.options || []), p.customOption].filter(Boolean);
+      const photos = Array.isArray(p.photos) ? p.photos : [];
+
+      const bodyEl = document.getElementById('detailModalBody');
+      bodyEl.innerHTML = `
+        <!-- 1. 기본 정보 및 위치 -->
+        <div class="bg-white p-3.5 rounded-xl border border-slate-200 space-y-2">
+          <div class="font-bold text-amber-950 text-xs flex items-center gap-1.5 border-b border-slate-100 pb-1.5">
+            <i data-lucide="map-pin" class="w-3.5 h-3.5 text-amber-800"></i> 1. 기본 정보 및 위치
+          </div>
+          <div class="grid grid-cols-2 gap-y-1.5 gap-x-3 text-xs">
+            <div><span class="text-slate-400">매물종류:</span> <strong class="text-slate-800">${p.category || '-'}</strong></div>
+            <div><span class="text-slate-400">거래유형:</span> <strong class="text-slate-800">${p.tradeType || '-'}</strong></div>
+            <div><span class="text-slate-400">법정동:</span> <strong class="text-slate-800">${p.dong || '-'}</strong></div>
+            <div><span class="text-slate-400">단지/건물명:</span> <strong class="text-slate-900">${p.complexName || '-'}</strong></div>
+            <div class="col-span-2"><span class="text-slate-400">상세주소/동·호수:</span> <strong class="text-slate-800">${p.unitInfo || '-'}</strong></div>
+          </div>
+          ${(p.status === 'IN_PROGRESS' && (p.preContractDate || p.mainContractDate || p.contractLandlord || p.contractTenant || p.jointAgency)) ? `
+            <div class="mt-2 p-2.5 rounded-lg bg-indigo-50/80 border border-indigo-200 text-[11px] text-indigo-950 space-y-1">
+              <div class="font-bold">계약진행중 일정 및 당사자</div>
+              <div>가계약일: ${p.preContractDate || '-'} / 본계약일: ${p.mainContractDate || '-'}</div>
+              ${p.contractLandlord ? `<div>계약 임대인: ${linkifyPhones(p.contractLandlord)}</div>` : ''}
+              ${p.contractTenant ? `<div>계약 임차인: ${linkifyPhones(p.contractTenant)}</div>` : ''}
+              ${p.jointAgency ? `<div>공동중개 부동산: ${linkifyPhones(p.jointAgency)}</div>` : ''}
+            </div>
+          ` : ''}
+        </div>
+
+        <!-- 2. 금액 · 관리비 · 융자 · 입주일 -->
+        <div class="bg-white p-3.5 rounded-xl border border-slate-200 space-y-2">
+          <div class="font-bold text-amber-950 text-xs flex items-center gap-1.5 border-b border-slate-100 pb-1.5">
+            <i data-lucide="wallet" class="w-3.5 h-3.5 text-amber-800"></i> 2. 금액 · 관리비 · 융자 · 입주일
+          </div>
+          <div class="grid grid-cols-2 gap-y-1.5 gap-x-3 text-xs">
+            <div><span class="text-slate-400">거래금액:</span> <strong class="text-amber-900">${formatPrice(p)}</strong></div>
+            <div><span class="text-slate-400">관리비:</span> <strong class="text-slate-800">${p.mgmtFee || '-'}</strong></div>
+            <div><span class="text-slate-400">융자금:</span> <strong class="text-slate-800">${p.loan || '-'}</strong></div>
+            <div><span class="text-slate-400">입주가능일:</span> <strong class="text-slate-800">${p.moveIn || '-'}</strong></div>
+            <div><span class="text-slate-400">주차가능:</span> <strong class="text-slate-800">${p.parking || '-'}</strong></div>
+            <div><span class="text-slate-400">최초등록일:</span> <strong class="text-slate-800">${p.createdDate || '-'}</strong></div>
+          </div>
+        </div>
+
+        <!-- 3. 면적 · 방/욕실 · 층 · 방향/복도 -->
+        <div class="bg-white p-3.5 rounded-xl border border-slate-200 space-y-2">
+          <div class="font-bold text-amber-950 text-xs flex items-center gap-1.5 border-b border-slate-100 pb-1.5">
+            <i data-lucide="ruler" class="w-3.5 h-3.5 text-amber-800"></i> 3. 면적 · 방/욕실 · 층 · 방향/복도
+          </div>
+          <div class="grid grid-cols-2 gap-y-1.5 gap-x-3 text-xs">
+            <div><span class="text-slate-400">전용면적:</span> <strong class="text-slate-800">${p.exclusiveArea || '-'}</strong></div>
+            <div><span class="text-slate-400">공급면적:</span> <strong class="text-slate-800">${p.supplyArea || '-'}</strong></div>
+            <div><span class="text-slate-400">방수 / 욕실수:</span> <strong class="text-slate-800">${p.rooms || '-'}개 / ${p.bathrooms || '-'}개</strong></div>
+            <div><span class="text-slate-400">해당층 / 총층수:</span> <strong class="text-slate-800">${p.floor || '-'} / ${p.totalFloors || '-'}</strong></div>
+            <div><span class="text-slate-400">방향:</span> <strong class="text-slate-800">${p.direction || '-'}</strong></div>
+            <div><span class="text-slate-400">복도 구조:</span> <strong class="text-slate-800">${p.hallway || '-'}</strong></div>
+          </div>
+        </div>
+
+        <!-- 4. 연락처 (임대인 · 임차인 · 부동산) -->
+        <div class="bg-amber-50/70 p-3.5 rounded-xl border border-amber-200 space-y-2">
+          <div class="font-bold text-amber-950 text-xs flex items-center gap-1.5 border-b border-amber-200/70 pb-1.5">
+            <i data-lucide="phone-call" class="w-3.5 h-3.5 text-amber-800"></i> 4. 연락처 (터치 시 바로 전화연결)
+          </div>
+          <div class="space-y-1.5 text-xs">
+            <div><span class="inline-block w-14 font-bold text-amber-950">${isCust ? '손님' : '임대인'}:</span> ${landlordList.length ? landlordList.map(linkifyPhones).join(' / ') : '<span class="text-slate-400">미기재</span>'}</div>
+            <div><span class="inline-block w-14 font-bold text-sky-900">${isCust ? '임대인' : '임차인'}:</span> ${tenantList.length ? tenantList.map(linkifyPhones).join(' / ') : '<span class="text-slate-400">미기재</span>'}</div>
+            <div><span class="inline-block w-14 font-bold text-emerald-900">부동산:</span> ${agencyList.length ? agencyList.map(linkifyPhones).join(' / ') : '<span class="text-slate-400">미기재</span>'}</div>
+          </div>
+        </div>
+
+        <!-- 5. 옵션사항 -->
+        <div class="bg-white p-3.5 rounded-xl border border-slate-200 space-y-1.5">
+          <div class="font-bold text-amber-950 text-xs flex items-center gap-1.5 border-b border-slate-100 pb-1.5">
+            <i data-lucide="check-square" class="w-3.5 h-3.5 text-amber-800"></i> 5. 옵션사항
+          </div>
+          <div class="text-xs text-slate-700">${optList.length ? optList.join(', ') : '<span class="text-slate-400">선택된 옵션 없음</span>'}</div>
+        </div>
+
+        <!-- 6. 사진 및 비공개 관리 메모 -->
+        <div class="bg-white p-3.5 rounded-xl border border-slate-200 space-y-2">
+          <div class="font-bold text-amber-950 text-xs flex items-center gap-1.5 border-b border-slate-100 pb-1.5">
+            <i data-lucide="image" class="w-3.5 h-3.5 text-amber-800"></i> 6. 사진 및 비공개 관리 메모
+          </div>
+          ${photos.length ? `
+            <div class="flex items-center gap-2 flex-wrap">
+              ${photos.map(ph => `<img src="${ph.dataUrl}" alt="${ph.name || ''}" class="w-20 h-20 object-cover rounded-lg border border-slate-200" />`).join('')}
+            </div>
+          ` : '<div class="text-slate-400 text-[11px]">첨부된 사진 없음</div>'}
+          <div class="bg-amber-50/70 border border-amber-100 rounded-lg p-2.5 text-xs text-slate-800 whitespace-pre-wrap">${p.memo ? linkifyPhones(p.memo) : '<span class="text-slate-400">비공개 메모 없음</span>'}</div>
+        </div>
+      `;
+
+      document.getElementById('detailEditBtn').onclick = () => {
+        closeDetailModal();
+        openEditModal(p.id);
+      };
+
+      const modal = document.getElementById('detailModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    };
+
+    window.closeDetailModal = function() {
+      const modal = document.getElementById('detailModal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
     };
 
     window.switchMobileTab = function(tab) {
@@ -1451,10 +1773,42 @@
       return sel;
     }
 
+    function getContactLabelsForMode(mode = state.formRecordType) {
+      if (mode === 'CUSTOMER') {
+        return {
+          landlordHeader: '손님 (3개 이상 입력 가능)',
+          landlordPrefix: '손님 연락처',
+          tenantHeader: '임대인 연락처 (3개 이상 입력 가능)',
+          tenantPrefix: '임대인 연락처',
+          agencyHeader: '부동산 연락처 (3개 이상 입력 가능)',
+          agencyPrefix: '부동산 연락처'
+        };
+      }
+      return {
+        landlordHeader: '임대인 연락처 (3개 이상 입력 가능)',
+        landlordPrefix: '임대인 연락처',
+        tenantHeader: '임차인 연락처 (3개 이상 입력 가능)',
+        tenantPrefix: '임차인 연락처',
+        agencyHeader: '부동산 연락처 (3개 이상 입력 가능)',
+        agencyPrefix: '부동산 연락처'
+      };
+    }
+
+    function applyContactRoleLabels(mode = state.formRecordType) {
+      const lbl = getContactLabelsForMode(mode);
+      const lHdr = document.querySelector('#landlordContactsList')?.previousElementSibling?.querySelector('span');
+      const tHdr = document.querySelector('#tenantContactsList')?.previousElementSibling?.querySelector('span');
+      const aHdr = document.querySelector('#agencyContactsList')?.previousElementSibling?.querySelector('span');
+      if (lHdr) lHdr.textContent = lbl.landlordHeader;
+      if (tHdr) tHdr.textContent = lbl.tenantHeader;
+      if (aHdr) aHdr.textContent = lbl.agencyHeader;
+    }
+
     function contactConfig(role) {
-      if (role === 'tenant') return { listId: 'tenantContactsList', prefix: '임차인 연락처' };
-      if (role === 'agency') return { listId: 'agencyContactsList', prefix: '부동산 연락처' };
-      return { listId: 'landlordContactsList', prefix: '임대인 연락처' };
+      const lbl = getContactLabelsForMode(state.formRecordType);
+      if (role === 'tenant') return { listId: 'tenantContactsList', prefix: lbl.tenantPrefix };
+      if (role === 'agency') return { listId: 'agencyContactsList', prefix: lbl.agencyPrefix };
+      return { listId: 'landlordContactsList', prefix: lbl.landlordPrefix };
     }
 
     function renderContactRows(role, values) {
@@ -1630,6 +1984,7 @@
       document.getElementById('regCreatedDate').value = new Date().toISOString().slice(0, 10);
       state.draftPhotos = [];
       renderPhotoPreviews();
+      applyContactRoleLabels(mode);
       renderContactRows('landlord', ['', '', '']);
       renderContactRows('tenant', ['', '', '']);
       renderContactRows('agency', ['', '', '']);
