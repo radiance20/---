@@ -1,0 +1,1215 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>강남부동산닷컴 | 전용 매물 관리 시스템 v2.2</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <style>
+    @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
+    body { font-family: 'Pretendard', sans-serif; -webkit-tap-highlight-color: transparent; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+    .map-grid-bg {
+      background-color: #eef2f6;
+      background-image:
+        linear-gradient(to right, rgba(148, 163, 184, 0.18) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.18) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-800 h-screen overflow-hidden">
+
+  <!-- 1. 관리자 로그인 화면 -->
+  <div id="loginScreen" class="h-full w-full flex items-center justify-center p-4 bg-gradient-to-br from-slate-900 via-slate-800 to-stone-900">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-7 sm:p-8 border border-slate-200/20">
+      <div class="flex flex-col items-center text-center mb-6">
+        <div class="w-12 h-12 rounded-xl bg-amber-800 text-white flex items-center justify-center font-bold text-2xl shadow-md mb-3">
+          강
+        </div>
+        <h1 class="text-xl font-bold text-slate-900">강남부동산닷컴</h1>
+        <p class="text-xs text-slate-500 mt-1">관계자 전용 중개 매물 장부 · PC/모바일 겸용</p>
+      </div>
+
+      <form onsubmit="handleLogin(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5">관리자 아이디</label>
+          <div class="relative">
+            <i data-lucide="user" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3"></i>
+            <input
+              type="text"
+              id="loginIdInput"
+              required
+              autocomplete="off"
+              placeholder="아이디 입력 (기본: admin)"
+              class="w-full pl-10 pr-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-800/30 focus:border-amber-800"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1.5">비밀번호</label>
+          <div class="relative">
+            <i data-lucide="lock" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3"></i>
+            <input
+              type="password"
+              id="loginPwInput"
+              required
+              placeholder="비밀번호 입력 (기본: 1234)"
+              class="w-full pl-10 pr-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-800/30 focus:border-amber-800"
+            />
+          </div>
+        </div>
+
+        <p id="loginErrorMsg" class="text-xs text-rose-600 font-medium hidden">
+          아이디 또는 비밀번호가 일치하지 않습니다.
+        </p>
+
+        <button type="submit" class="w-full py-3 rounded-xl bg-amber-800 hover:bg-amber-900 text-white text-sm font-bold shadow-md transition flex items-center justify-center gap-2 mt-2">
+          <i data-lucide="log-in" class="w-4 h-4"></i> 로그인 및 장부 열기
+        </button>
+      </form>
+
+      <div class="mt-6 pt-4 border-t border-slate-100 text-center text-[11px] text-slate-400">
+        로그아웃 버튼을 클릭하기 전까지 새로고침·뒤로가기·브라우저 재시작 후에도 로그인이 계속 유지됩니다.
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. 메인 홈페이지 화면 -->
+  <div id="mainApp" class="hidden h-screen flex-col bg-slate-50 overflow-hidden">
+    <!-- 상단 헤더 -->
+    <header class="bg-white border-b border-slate-200 px-3 sm:px-5 py-2.5 flex items-center justify-between shrink-0 z-20">
+      <div class="flex items-center gap-2">
+        <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-amber-800 text-white flex items-center justify-center font-bold text-base sm:text-lg shadow-sm">
+          강
+        </div>
+        <div>
+          <h1 class="text-sm sm:text-lg font-bold tracking-tight text-slate-900">강남부동산닷컴</h1>
+          <p class="hidden sm:block text-[11px] text-slate-500">중개 실무 전용 매물 장부 시스템</p>
+        </div>
+      </div>
+
+      <!-- PC 검색/필터 -->
+      <div class="hidden lg:flex items-center gap-2 bg-slate-100 p-1.5 rounded-xl border border-slate-200">
+        <div class="relative">
+          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5"></i>
+          <input
+            type="text"
+            id="searchInput"
+            placeholder="단지명, 동, 전화번호, 옵션, 메모 검색..."
+            class="pl-9 pr-3 py-1.5 bg-white rounded-lg text-sm w-72 focus:outline-none focus:ring-2 focus:ring-amber-700/30"
+            oninput="syncSearchAndRender(this.value)"
+          />
+        </div>
+        <select id="typeFilter" onchange="syncFilterAndRender('type', this.value)" class="bg-white text-sm px-3 py-1.5 rounded-lg border-none focus:outline-none cursor-pointer font-medium text-slate-700">
+          <option value="ALL">거래유형 전체</option>
+          <option value="매매">매매</option>
+          <option value="전세">전세</option>
+          <option value="월세">월세</option>
+        </select>
+        <select id="categoryFilter" onchange="syncFilterAndRender('category', this.value)" class="bg-white text-sm px-3 py-1.5 rounded-lg border-none focus:outline-none cursor-pointer font-medium text-slate-700">
+          <option value="ALL">매물종류 전체</option>
+          <option value="아파트">아파트</option>
+          <option value="오피스텔">오피스텔</option>
+          <option value="빌라">빌라</option>
+          <option value="단독/다가구">단독/다가구</option>
+          <option value="상가">상가</option>
+          <option value="사무실">사무실</option>
+        </select>
+      </div>
+
+      <!-- 우측 액션 버튼 -->
+      <div class="flex items-center gap-1 sm:gap-2 shrink-0">
+        <button onclick="openPwChangeModal()" title="비밀번호 변경" class="hidden sm:flex items-center gap-1 px-2.5 py-2 text-xs font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition">
+          <i data-lucide="key-round" class="w-3.5 h-3.5"></i> <span>비번변경</span>
+        </button>
+        <button onclick="downloadExcelTemplate()" title="연동 양식 파일 다운로드" class="hidden sm:flex items-center gap-1 px-2.5 py-2 text-xs font-semibold text-teal-800 bg-teal-50 hover:bg-teal-100 border border-teal-200 rounded-lg transition">
+          <i data-lucide="file-down" class="w-3.5 h-3.5"></i> <span>양식받기</span>
+        </button>
+        <button onclick="exportExcel()" title="엑셀/CSV 다운로드" class="hidden sm:flex items-center gap-1 px-2.5 py-2 text-xs font-semibold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-lg transition">
+          <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i> <span>엑셀다운</span>
+        </button>
+        <label title="엑셀(.xlsx, .csv) 업로드" class="hidden sm:flex items-center gap-1 px-2.5 py-2 text-xs font-semibold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-lg transition cursor-pointer">
+          <i data-lucide="file-up" class="w-3.5 h-3.5"></i> <span>엑셀업로드</span>
+          <input type="file" accept=".xlsx,.xls,.csv" onchange="importExcel(event)" class="hidden" />
+        </label>
+        <button onclick="exportData()" title="파일로 백업 저장" class="flex items-center gap-1 px-2 sm:px-2.5 py-1.5 sm:py-2 text-[11px] sm:text-xs font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition whitespace-nowrap">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i> <span>백업</span>
+        </button>
+        <label title="백업 파일 불러오기" class="flex items-center gap-1 px-2 sm:px-2.5 py-1.5 sm:py-2 text-[11px] sm:text-xs font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition cursor-pointer whitespace-nowrap">
+          <i data-lucide="upload" class="w-3.5 h-3.5"></i> <span>복원</span>
+          <input type="file" accept=".json" onchange="importData(event)" class="hidden" />
+        </label>
+        <button onclick="openRegisterModal()" class="flex items-center gap-1 px-2 sm:px-3.5 py-1.5 sm:py-2 text-[11px] sm:text-sm font-semibold text-white bg-amber-800 hover:bg-amber-900 rounded-lg shadow-sm transition whitespace-nowrap">
+          <i data-lucide="plus" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i> <span>매물등록</span>
+        </button>
+        <button onclick="openCustomerModal()" class="flex items-center gap-1 px-2 sm:px-3 py-1.5 sm:py-2 text-[11px] sm:text-sm font-semibold text-amber-950 bg-amber-100 hover:bg-amber-200 border border-amber-300 rounded-lg shadow-2xs transition whitespace-nowrap">
+          <i data-lucide="users" class="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-800"></i> <span>손님</span>
+        </button>
+        <button onclick="handleLogout()" title="로그아웃" class="flex items-center gap-1 px-2 sm:px-2.5 py-1.5 sm:py-2 text-[11px] sm:text-xs font-bold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-lg transition whitespace-nowrap">
+          <i data-lucide="log-out" class="w-3.5 h-3.5"></i> <span>로그아웃</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 모바일 전용 검색/필터 바 -->
+    <div class="lg:hidden bg-white border-b border-slate-200 px-3 py-2 flex items-center gap-1.5 shrink-0">
+      <div class="relative flex-1">
+        <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5"></i>
+        <input
+          type="text"
+          id="mobileSearchInput"
+          placeholder="단지명, 동, 연락처 검색..."
+          class="w-full pl-8 pr-2.5 py-1.5 bg-slate-100 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-amber-700/30"
+          oninput="syncSearchAndRender(this.value)"
+        />
+      </div>
+      <select id="mobileTypeFilter" onchange="syncFilterAndRender('type', this.value)" class="bg-slate-100 text-xs px-2 py-1.5 rounded-lg font-medium text-slate-700">
+        <option value="ALL">유형</option>
+        <option value="매매">매매</option>
+        <option value="전세">전세</option>
+        <option value="월세">월세</option>
+      </select>
+      <select id="mobileCategoryFilter" onchange="syncFilterAndRender('category', this.value)" class="bg-slate-100 text-xs px-2 py-1.5 rounded-lg font-medium text-slate-700">
+        <option value="ALL">종류</option>
+        <option value="아파트">아파트</option>
+        <option value="오피스텔">오피스텔</option>
+        <option value="빌라">빌라</option>
+        <option value="단독/다가구">단독/다가구</option>
+        <option value="상가">상가</option>
+        <option value="사무실">사무실</option>
+      </select>
+    </div>
+
+    <!-- 메인 콘텐츠 영역 -->
+    <main class="flex-1 flex overflow-hidden relative pb-14 md:pb-0">
+      <!-- 매물 목록 패널 -->
+      <aside id="listPanel" class="w-full md:w-[460px] bg-white border-r border-slate-200 flex flex-col shrink-0 z-10">
+        <div class="px-3.5 py-2.5 border-b border-slate-200/80 bg-slate-50/90 space-y-2">
+          <div class="flex items-center justify-between">
+            <div class="text-xs sm:text-sm font-medium text-slate-600">
+              보유 매물 <span id="propertyCount" class="text-amber-800 font-bold">0</span>건
+            </div>
+            <label class="flex items-center gap-1.5 text-xs text-slate-500 cursor-pointer">
+              <input type="checkbox" id="hideSoldCheckbox" onchange="renderProperties()" class="rounded text-amber-800 focus:ring-amber-700" />
+              계약완료 숨기기
+            </label>
+          </div>
+          <!-- 진행 상태 3단계 필터 탭 -->
+          <div class="grid grid-cols-4 gap-1 bg-slate-200/70 p-1 rounded-xl text-[11px]">
+            <button type="button" data-status-tab="ALL" onclick="setStatusFilter('ALL')" class="status-tab-btn py-1.5 px-1 rounded-lg font-bold bg-slate-900 text-white shadow-xs transition">
+              전체 <span id="cnt_ALL" class="text-[10px] opacity-80">0</span>
+            </button>
+            <button type="button" data-status-tab="ACTIVE" onclick="setStatusFilter('ACTIVE')" class="status-tab-btn py-1.5 px-1 rounded-lg font-semibold text-slate-700 hover:bg-white/70 transition">
+              1.매물물건 <span id="cnt_ACTIVE" class="text-[10px] text-amber-800 font-bold">0</span>
+            </button>
+            <button type="button" data-status-tab="IN_PROGRESS" onclick="setStatusFilter('IN_PROGRESS')" class="status-tab-btn py-1.5 px-1 rounded-lg font-semibold text-slate-700 hover:bg-white/70 transition">
+              2.계약진행중 <span id="cnt_IN_PROGRESS" class="text-[10px] text-indigo-700 font-bold">0</span>
+            </button>
+            <button type="button" data-status-tab="SOLD" onclick="setStatusFilter('SOLD')" class="status-tab-btn py-1.5 px-1 rounded-lg font-semibold text-slate-700 hover:bg-white/70 transition">
+              3.계약완료 <span id="cnt_SOLD" class="text-[10px] text-emerald-700 font-bold">0</span>
+            </button>
+          </div>
+        </div>
+        <div id="propertyList" class="flex-1 overflow-y-auto p-3.5 sm:p-4 space-y-3"></div>
+      </aside>
+
+      <!-- 위치 현황판 패널 -->
+      <section id="mapPanel" class="hidden md:block flex-1 relative map-grid-bg overflow-hidden">
+        <div class="absolute top-3 left-3 right-3 z-10 flex items-center gap-1.5 overflow-x-auto pb-1">
+          <button type="button" data-dong="ALL" onclick="filterByDong('ALL')" class="dong-chip shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-900 text-white shadow-md transition">전체 (강남·서초·송파)</button>
+          <button type="button" data-dong="GU:강남구" onclick="filterByDong('GU:강남구')" class="dong-chip shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-800 text-white hover:bg-amber-900 shadow-md transition">강남구 전체</button>
+          <button type="button" data-dong="GU:서초구" onclick="filterByDong('GU:서초구')" class="dong-chip shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-800 text-white hover:bg-emerald-900 shadow-md transition">서초구 전체</button>
+          <button type="button" data-dong="GU:송파구" onclick="filterByDong('GU:송파구')" class="dong-chip shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-indigo-800 text-white hover:bg-indigo-900 shadow-md transition">송파구 전체</button>
+          <button type="button" data-dong="역삼동" onclick="filterByDong('역삼동')" class="dong-chip shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-700 hover:bg-slate-100 shadow-md border border-slate-200 transition">역삼동</button>
+          <button type="button" data-dong="개포동" onclick="filterByDong('개포동')" class="dong-chip shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-700 hover:bg-slate-100 shadow-md border border-slate-200 transition">개포동</button>
+          <button type="button" data-dong="청담동" onclick="filterByDong('청담동')" class="dong-chip shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-700 hover:bg-slate-100 shadow-md border border-slate-200 transition">청담동</button>
+          <button type="button" data-dong="삼성동" onclick="filterByDong('삼성동')" class="dong-chip shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-700 hover:bg-slate-100 shadow-md border border-slate-200 transition">삼성동</button>
+          <button type="button" data-dong="대치동" onclick="filterByDong('대치동')" class="dong-chip shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-700 hover:bg-slate-100 shadow-md border border-slate-200 transition">대치동</button>
+          <button type="button" data-dong="신사동" onclick="filterByDong('신사동')" class="dong-chip shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-700 hover:bg-slate-100 shadow-md border border-slate-200 transition">신사동</button>
+          <button type="button" data-dong="논현동" onclick="filterByDong('논현동')" class="dong-chip shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-700 hover:bg-slate-100 shadow-md border border-slate-200 transition">논현동</button>
+          <button type="button" data-dong="압구정동" onclick="filterByDong('압구정동')" class="dong-chip shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-700 hover:bg-slate-100 shadow-md border border-slate-200 transition">압구정동</button>
+          <button type="button" data-dong="세곡동" onclick="filterByDong('세곡동')" class="dong-chip shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-700 hover:bg-slate-100 shadow-md border border-slate-200 transition">세곡동</button>
+          <button type="button" data-dong="자곡동" onclick="filterByDong('자곡동')" class="dong-chip shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-700 hover:bg-slate-100 shadow-md border border-slate-200 transition">자곡동</button>
+          <button type="button" data-dong="율현동" onclick="filterByDong('율현동')" class="dong-chip shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-700 hover:bg-slate-100 shadow-md border border-slate-200 transition">율현동</button>
+          <button type="button" data-dong="일원동" onclick="filterByDong('일원동')" class="dong-chip shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-700 hover:bg-slate-100 shadow-md border border-slate-200 transition">일원동</button>
+          <button type="button" data-dong="수서동" onclick="filterByDong('수서동')" class="dong-chip shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-700 hover:bg-slate-100 shadow-md border border-slate-200 transition">수서동</button>
+          <button type="button" data-dong="도곡동" onclick="filterByDong('도곡동')" class="dong-chip shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-700 hover:bg-slate-100 shadow-md border border-slate-200 transition">도곡동</button>
+          <button type="button" data-dong="방배동" onclick="filterByDong('방배동')" class="dong-chip shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-700 hover:bg-slate-100 shadow-md border border-slate-200 transition">방배동</button>
+          <button type="button" data-dong="양재동" onclick="filterByDong('양재동')" class="dong-chip shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-700 hover:bg-slate-100 shadow-md border border-slate-200 transition">양재동</button>
+          <button type="button" data-dong="우면동" onclick="filterByDong('우면동')" class="dong-chip shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-700 hover:bg-slate-100 shadow-md border border-slate-200 transition">우면동</button>
+          <button type="button" data-dong="원지동" onclick="filterByDong('원지동')" class="dong-chip shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-700 hover:bg-slate-100 shadow-md border border-slate-200 transition">원지동</button>
+          <button type="button" data-dong="잠원동" onclick="filterByDong('잠원동')" class="dong-chip shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-700 hover:bg-slate-100 shadow-md border border-slate-200 transition">잠원동</button>
+          <button type="button" data-dong="반포동" onclick="filterByDong('반포동')" class="dong-chip shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-700 hover:bg-slate-100 shadow-md border border-slate-200 transition">반포동</button>
+          <button type="button" data-dong="서초동" onclick="filterByDong('서초동')" class="dong-chip shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-700 hover:bg-slate-100 shadow-md border border-slate-200 transition">서초동</button>
+          <button type="button" data-dong="내곡동" onclick="filterByDong('내곡동')" class="dong-chip shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-700 hover:bg-slate-100 shadow-md border border-slate-200 transition">내곡동</button>
+          <button type="button" data-dong="염곡동" onclick="filterByDong('염곡동')" class="dong-chip shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-700 hover:bg-slate-100 shadow-md border border-slate-200 transition">염곡동</button>
+          <button type="button" data-dong="신원동" onclick="filterByDong('신원동')" class="dong-chip shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-700 hover:bg-slate-100 shadow-md border border-slate-200 transition">신원동</button>
+          <button type="button" data-dong="잠실동" onclick="filterByDong('잠실동')" class="dong-chip shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-700 hover:bg-slate-100 shadow-md border border-slate-200 transition">잠실동</button>
+          <button type="button" data-dong="신천동" onclick="filterByDong('신천동')" class="dong-chip shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-700 hover:bg-slate-100 shadow-md border border-slate-200 transition">신천동</button>
+          <button type="button" data-dong="풍납동" onclick="filterByDong('풍납동')" class="dong-chip shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-700 hover:bg-slate-100 shadow-md border border-slate-200 transition">풍납동</button>
+          <button type="button" data-dong="송파동" onclick="filterByDong('송파동')" class="dong-chip shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-700 hover:bg-slate-100 shadow-md border border-slate-200 transition">송파동</button>
+          <button type="button" data-dong="석촌동" onclick="filterByDong('석촌동')" class="dong-chip shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-700 hover:bg-slate-100 shadow-md border border-slate-200 transition">석촌동</button>
+          <button type="button" data-dong="삼전동" onclick="filterByDong('삼전동')" class="dong-chip shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-700 hover:bg-slate-100 shadow-md border border-slate-200 transition">삼전동</button>
+          <button type="button" data-dong="가락동" onclick="filterByDong('가락동')" class="dong-chip shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-700 hover:bg-slate-100 shadow-md border border-slate-200 transition">가락동</button>
+          <button type="button" data-dong="문정동" onclick="filterByDong('문정동')" class="dong-chip shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-700 hover:bg-slate-100 shadow-md border border-slate-200 transition">문정동</button>
+          <button type="button" data-dong="장지동" onclick="filterByDong('장지동')" class="dong-chip shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-700 hover:bg-slate-100 shadow-md border border-slate-200 transition">장지동</button>
+          <button type="button" data-dong="방이동" onclick="filterByDong('방이동')" class="dong-chip shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-700 hover:bg-slate-100 shadow-md border border-slate-200 transition">방이동</button>
+          <button type="button" data-dong="오금동" onclick="filterByDong('오금동')" class="dong-chip shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-700 hover:bg-slate-100 shadow-md border border-slate-200 transition">오금동</button>
+          <button type="button" data-dong="거여동" onclick="filterByDong('거여동')" class="dong-chip shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-700 hover:bg-slate-100 shadow-md border border-slate-200 transition">거여동</button>
+          <button type="button" data-dong="마천동" onclick="filterByDong('마천동')" class="dong-chip shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-700 hover:bg-slate-100 shadow-md border border-slate-200 transition">마천동</button>
+        </div>
+
+        <div class="w-full h-full relative">
+          <svg class="w-full h-full opacity-35 pointer-events-none" viewBox="0 0 1000 800" preserveAspectRatio="none">
+            <path d="M 0 380 L 1000 350" stroke="#f59e0b" stroke-width="14" fill="none" />
+            <path d="M 320 0 L 360 800" stroke="#94a3b8" stroke-width="10" fill="none" />
+            <path d="M 680 0 L 650 800" stroke="#94a3b8" stroke-width="10" fill="none" />
+            <path d="M 0 600 L 1000 580" stroke="#94a3b8" stroke-width="8" fill="none" />
+            <text x="480" y="340" fill="#78350f" font-size="14" font-weight="bold">테헤란로</text>
+            <text x="370" y="150" fill="#475569" font-size="13">강남대로</text>
+            <text x="690" y="150" fill="#475569" font-size="13">영동대로</text>
+          </svg>
+          <div id="mapMarkersLayer" class="absolute inset-0"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- 모바일 전용 하단 탭 바 -->
+    <nav class="md:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 h-14 grid grid-cols-3 z-30">
+      <button id="tabListBtn" onclick="switchMobileTab('list')" class="flex flex-col items-center justify-center gap-0.5 text-amber-800 font-bold text-xs bg-amber-50/40">
+        <i data-lucide="list" class="w-4 h-4"></i>
+        <span>매물 목록</span>
+      </button>
+      <button id="tabMapBtn" onclick="switchMobileTab('map')" class="flex flex-col items-center justify-center gap-0.5 text-slate-500 font-medium text-xs">
+        <i data-lucide="map-pin" class="w-4 h-4"></i>
+        <span>위치 현황</span>
+      </button>
+      <button id="tabCustomerBtn" onclick="openCustomerModal()" class="flex flex-col items-center justify-center gap-0.5 text-slate-600 font-semibold text-xs hover:bg-amber-50/30">
+        <i data-lucide="users" class="w-4 h-4 text-amber-800"></i>
+        <span>손님</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- 3. 신규 매물 등록 / 수정 모달 (아코디언 1줄 접기/펴기 지원) -->
+  <div id="registerModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs hidden items-end sm:items-center justify-center z-50 sm:p-4">
+    <div class="bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl w-full max-w-2xl overflow-hidden">
+      <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+        <div class="flex items-center gap-2">
+          <h2 id="modalFormTitle" class="text-base font-bold text-slate-900 flex items-center gap-1.5">
+            <i data-lucide="building-2" class="w-4 h-4 text-amber-800"></i> 신규 매물 등록
+          </h2>
+          <button type="button" onclick="toggleAllSections()" id="toggleAllBtn" class="text-[11px] px-2 py-0.5 rounded bg-amber-100 text-amber-900 font-semibold hover:bg-amber-200 transition">
+            전체 접기/펴기
+          </button>
+        </div>
+        <button onclick="closeRegisterModal()" class="text-slate-400 hover:text-slate-600 p-1">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="registerForm" onsubmit="handleRegisterSubmit(event)" class="p-4 space-y-2.5 max-h-[85vh] overflow-y-auto text-sm">
+        <input type="hidden" id="editPropertyId" value="" />
+
+        <!-- 섹션 1: 기본 정보 및 위치 -->
+        <div class="bg-slate-50 rounded-xl border border-slate-200/80 overflow-hidden">
+          <button type="button" onclick="toggleSection('sec1')" class="w-full px-3.5 py-2 flex items-center justify-between text-left bg-slate-100/70 hover:bg-slate-100 transition">
+            <span class="text-xs font-bold text-amber-900 flex items-center gap-1.5">
+              <i data-lucide="map-pin" class="w-3.5 h-3.5"></i> 1. 기본 정보 및 위치 <span id="sum_sec1" class="font-normal text-slate-500 ml-1"></span>
+            </span>
+            <i data-lucide="chevron-down" id="icon_sec1" class="w-4 h-4 text-slate-500 transition-transform"></i>
+          </button>
+          <div id="body_sec1" class="p-3 space-y-2.5">
+            <div class="grid grid-cols-3 gap-2">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-700 mb-0.5">매물 종류 *</label>
+                <select id="regCategory" required onchange="updateSectionSummaries()" class="w-full border border-slate-300 bg-white rounded-lg px-2 py-1.5 text-xs">
+                  <option value="아파트">아파트</option>
+                  <option value="오피스텔">오피스텔</option>
+                  <option value="빌라">빌라</option>
+                  <option value="단독/다가구">단독/다가구</option>
+                  <option value="상가">상가</option>
+                  <option value="사무실">사무실</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-700 mb-0.5">거래 유형 *</label>
+                <select id="regTradeType" required onchange="handleTradeTypeChange()" class="w-full border border-slate-300 bg-white rounded-lg px-2 py-1.5 text-xs">
+                  <option value="월세">월세</option>
+                  <option value="전세">전세</option>
+                  <option value="매매">매매</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-700 mb-0.5">법정동 *</label>
+                <select id="regDong" required onchange="updateSectionSummaries()" class="w-full border border-slate-300 bg-white rounded-lg px-2 py-1.5 text-xs">
+                  <optgroup label="강남구">
+                    <option value="역삼동">역삼동 (강남구)</option>
+                    <option value="개포동">개포동 (강남구)</option>
+                    <option value="청담동">청담동 (강남구)</option>
+                    <option value="삼성동">삼성동 (강남구)</option>
+                    <option value="대치동">대치동 (강남구)</option>
+                    <option value="신사동">신사동 (강남구)</option>
+                    <option value="논현동">논현동 (강남구)</option>
+                    <option value="압구정동">압구정동 (강남구)</option>
+                    <option value="세곡동">세곡동 (강남구)</option>
+                    <option value="자곡동">자곡동 (강남구)</option>
+                    <option value="율현동">율현동 (강남구)</option>
+                    <option value="일원동">일원동 (강남구)</option>
+                    <option value="수서동">수서동 (강남구)</option>
+                    <option value="도곡동">도곡동 (강남구)</option>
+                  </optgroup>
+                  <optgroup label="서초구">
+                    <option value="방배동">방배동 (서초구)</option>
+                    <option value="양재동">양재동 (서초구)</option>
+                    <option value="우면동">우면동 (서초구)</option>
+                    <option value="원지동">원지동 (서초구)</option>
+                    <option value="잠원동">잠원동 (서초구)</option>
+                    <option value="반포동">반포동 (서초구)</option>
+                    <option value="서초동">서초동 (서초구)</option>
+                    <option value="내곡동">내곡동 (서초구)</option>
+                    <option value="염곡동">염곡동 (서초구)</option>
+                    <option value="신원동">신원동 (서초구)</option>
+                  </optgroup>
+                  <optgroup label="송파구">
+                    <option value="잠실동">잠실동 (송파구)</option>
+                    <option value="신천동">신천동 (송파구)</option>
+                    <option value="풍납동">풍납동 (송파구)</option>
+                    <option value="송파동">송파동 (송파구)</option>
+                    <option value="석촌동">석촌동 (송파구)</option>
+                    <option value="삼전동">삼전동 (송파구)</option>
+                    <option value="가락동">가락동 (송파구)</option>
+                    <option value="문정동">문정동 (송파구)</option>
+                    <option value="장지동">장지동 (송파구)</option>
+                    <option value="방이동">방이동 (송파구)</option>
+                    <option value="오금동">오금동 (송파구)</option>
+                    <option value="거여동">거여동 (송파구)</option>
+                    <option value="마천동">마천동 (송파구)</option>
+                  </optgroup>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-700 mb-0.5">단지명 / 건물명 * <span class="text-[10px] font-normal text-amber-800">(입력 후 바깥/다른칸 터치 시 접힘)</span></label>
+                <input
+                  type="text"
+                  id="regComplexName"
+                  required
+                  placeholder="예: 래미안대치팰리스 / 테헤란빌딩"
+                  onblur="autoCollapseOnInput(this, 'sec1')"
+                  onkeydown="if(event.key==='Enter'){event.preventDefault(); this.blur();}"
+                  oninput="updateSectionSummaries()"
+                  class="w-full border border-slate-300 bg-white rounded-lg px-2.5 py-1.5 text-xs"
+                />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-700 mb-0.5">동 / 호수 / 층수</label>
+                <input
+                  type="text"
+                  id="regUnitInfo"
+                  placeholder="예: 102동 1403호 / 5층"
+                  oninput="updateSectionSummaries()"
+                  class="w-full border border-slate-300 bg-white rounded-lg px-2.5 py-1.5 text-xs"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 섹션 2: 금액 및 면적/상태 -->
+        <div class="bg-slate-50 rounded-xl border border-slate-200/80 overflow-hidden">
+          <button type="button" onclick="toggleSection('sec2')" class="w-full px-3.5 py-2 flex items-center justify-between text-left bg-slate-100/70 hover:bg-slate-100 transition">
+            <span class="text-xs font-bold text-amber-900 flex items-center gap-1.5">
+              <i data-lucide="banknote" class="w-3.5 h-3.5"></i> 2. 금액 · 면적 · 진행상태 <span id="sum_sec2" class="font-normal text-slate-500 ml-1"></span>
+            </span>
+            <i data-lucide="chevron-down" id="icon_sec2" class="w-4 h-4 text-slate-500 transition-transform"></i>
+          </button>
+          <div id="body_sec2" class="p-3 space-y-2.5">
+            <div class="grid grid-cols-3 gap-2">
+              <div id="depositField">
+                <label id="depositLabel" class="block text-[11px] font-semibold text-slate-700 mb-0.5">보증금 / 전세가 (만원)</label>
+                <input type="number" id="regDeposit" min="0" placeholder="예: 5000" oninput="updateSectionSummaries()" class="w-full border border-slate-300 bg-white rounded-lg px-2 py-1.5 text-xs" />
+              </div>
+              <div id="monthlyField">
+                <label class="block text-[11px] font-semibold text-slate-700 mb-0.5">월세 (만원)</label>
+                <input type="number" id="regMonthly" min="0" placeholder="예: 250" oninput="updateSectionSummaries()" class="w-full border border-slate-300 bg-white rounded-lg px-2 py-1.5 text-xs" />
+              </div>
+              <div id="saleField" class="hidden">
+                <label class="block text-[11px] font-semibold text-slate-700 mb-0.5">매매가 (만원)</label>
+                <input type="number" id="regSalePrice" min="0" placeholder="예: 280000" oninput="updateSectionSummaries()" class="w-full border border-slate-300 bg-white rounded-lg px-2 py-1.5 text-xs" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-700 mb-0.5">전용/공급면적 (㎡ 또는 평)</label>
+                <input type="text" id="regArea" placeholder="예: 84㎡ (34평)" oninput="updateSectionSummaries()" class="w-full border border-slate-300 bg-white rounded-lg px-2 py-1.5 text-xs" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-700 mb-0.5">진행 상태</label>
+                <select id="regStatus" onchange="updateSectionSummaries()" class="w-full border border-slate-300 bg-white rounded-lg px-2 py-1.5 text-xs">
+                  <option value="ACTIVE">1. 매물물건</option>
+                  <option value="IN_PROGRESS">2. 계약진행중</option>
+                  <option value="SOLD">3. 계약완료</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-700 mb-0.5">입주 가능일</label>
+                <input type="text" id="regMoveIn" placeholder="예: 즉시입주 / 협의" oninput="updateSectionSummaries()" class="w-full border border-slate-300 bg-white rounded-lg px-2 py-1.5 text-xs" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 섹션 3: 임대인/매도인 연락처 -->
+        <div class="bg-slate-50 rounded-xl border border-slate-200/80 overflow-hidden">
+          <button type="button" onclick="toggleSection('sec3')" class="w-full px-3.5 py-2 flex items-center justify-between text-left bg-slate-100/70 hover:bg-slate-100 transition">
+            <span class="text-xs font-bold text-amber-900 flex items-center gap-1.5">
+              <i data-lucide="phone" class="w-3.5 h-3.5"></i> 3. 소유주 · 연락처 <span id="sum_sec3" class="font-normal text-slate-500 ml-1"></span>
+            </span>
+            <i data-lucide="chevron-down" id="icon_sec3" class="w-4 h-4 text-slate-500 transition-transform"></i>
+          </button>
+          <div id="body_sec3" class="p-3 grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-700 mb-0.5">소유주 / 담당자명</label>
+              <input type="text" id="regOwnerName" placeholder="예: 김OO" oninput="updateSectionSummaries()" class="w-full border border-slate-300 bg-white rounded-lg px-2.5 py-1.5 text-xs" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-700 mb-0.5">연락처</label>
+              <input type="text" id="regOwnerPhone" placeholder="예: 010-1234-5678" oninput="updateSectionSummaries()" class="w-full border border-slate-300 bg-white rounded-lg px-2.5 py-1.5 text-xs" />
+            </div>
+          </div>
+        </div>
+
+        <!-- 섹션 4: 옵션 및 내부 메모 -->
+        <div class="bg-slate-50 rounded-xl border border-slate-200/80 overflow-hidden">
+          <button type="button" onclick="toggleSection('sec4')" class="w-full px-3.5 py-2 flex items-center justify-between text-left bg-slate-100/70 hover:bg-slate-100 transition">
+            <span class="text-xs font-bold text-amber-900 flex items-center gap-1.5">
+              <i data-lucide="file-text" class="w-3.5 h-3.5"></i> 4. 옵션 · 내부 메모 <span id="sum_sec4" class="font-normal text-slate-500 ml-1"></span>
+            </span>
+            <i data-lucide="chevron-down" id="icon_sec4" class="w-4 h-4 text-slate-500 transition-transform"></i>
+          </button>
+          <div id="body_sec4" class="p-3 space-y-2">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-700 mb-0.5">옵션 / 특이사항</label>
+              <input type="text" id="regOptions" placeholder="예: 시스템에어컨, 주차2대, 남향, 올수리" oninput="updateSectionSummaries()" class="w-full border border-slate-300 bg-white rounded-lg px-2.5 py-1.5 text-xs" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-700 mb-0.5">내부 메모 (비밀번호·현장팁 등)</label>
+              <textarea id="regMemo" rows="2" placeholder="도어락 비번, 거주자 협의사항, 중개 포인트..." oninput="updateSectionSummaries()" class="w-full border border-slate-300 bg-white rounded-lg px-2.5 py-1.5 text-xs"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-2 flex items-center justify-end gap-2">
+          <button type="button" onclick="closeRegisterModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">
+            취소
+          </button>
+          <button type="submit" class="px-5 py-2 rounded-xl text-xs font-bold text-white bg-amber-800 hover:bg-amber-900 shadow-sm transition flex items-center gap-1.5">
+            <i data-lucide="check" class="w-4 h-4"></i> 장부에 저장
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 4. 손님 관리 모달 -->
+  <div id="customerModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs hidden items-end sm:items-center justify-center z-50 sm:p-4">
+    <div class="bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl w-full max-w-xl overflow-hidden">
+      <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between bg-amber-50/70">
+        <h2 class="text-base font-bold text-slate-900 flex items-center gap-1.5">
+          <i data-lucide="users" class="w-4 h-4 text-amber-800"></i> 손님 · 문의 내역
+        </h2>
+        <button onclick="closeCustomerModal()" class="text-slate-400 hover:text-slate-600 p-1">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-4 space-y-3 max-h-[80vh] overflow-y-auto text-xs">
+        <form onsubmit="addCustomerNote(event)" class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <input type="text" id="custName" required placeholder="손님명 (예: 박OO / 법인명)" class="border border-slate-300 bg-white rounded-lg px-2.5 py-1.5" />
+            <input type="text" id="custPhone" placeholder="연락처 (예: 010-9876-5432)" class="border border-slate-300 bg-white rounded-lg px-2.5 py-1.5" />
+          </div>
+          <input type="text" id="custNeed" required placeholder="희망 조건 (예: 역삼동 전세 6억, 주차 1대, 즉시입주)" class="w-full border border-slate-300 bg-white rounded-lg px-2.5 py-1.5" />
+          <div class="flex justify-end">
+            <button type="submit" class="px-3.5 py-1.5 rounded-lg bg-amber-800 hover:bg-amber-900 text-white font-bold">손님 등록</button>
+          </div>
+        </form>
+        <div id="customerList" class="space-y-2"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. 비밀번호 변경 모달 -->
+  <div id="pwChangeModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs hidden items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden">
+      <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+        <h2 class="text-sm font-bold text-slate-900 flex items-center gap-1.5">
+          <i data-lucide="key-round" class="w-4 h-4 text-amber-800"></i> 관리자 비밀번호 변경
+        </h2>
+        <button onclick="closePwChangeModal()" class="text-slate-400 hover:text-slate-600 p-1">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form onsubmit="handlePwChange(event)" class="p-4 space-y-3 text-xs">
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">현재 비밀번호</label>
+          <input type="password" id="currentPwInput" required class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">새 비밀번호</label>
+          <input type="password" id="newPwInput" required minlength="4" class="w-full border border-slate-300 rounded-lg px-3 py-2" />
+        </div>
+        <div class="flex justify-end gap-2 pt-1">
+          <button type="button" onclick="closePwChangeModal()" class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-600 font-semibold">취소</button>
+          <button type="submit" class="px-4 py-1.5 rounded-lg bg-amber-800 text-white font-bold">변경 저장</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEYS = {
+      AUTH: 'gn_realtor_auth_v22',
+      PW: 'gn_realtor_pw_v22',
+      PROPS: 'gn_realtor_props_v22',
+      CUSTS: 'gn_realtor_custs_v22'
+    };
+
+    const GU_BY_DONG = {
+      역삼동: '강남구', 개포동: '강남구', 청담동: '강남구', 삼성동: '강남구', 대치동: '강남구',
+      신사동: '강남구', 논현동: '강남구', 압구정동: '강남구', 세곡동: '강남구', 자곡동: '강남구',
+      율현동: '강남구', 일원동: '강남구', 수서동: '강남구', 도곡동: '강남구',
+      방배동: '서초구', 양재동: '서초구', 우면동: '서초구', 원지동: '서초구', 잠원동: '서초구',
+      반포동: '서초구', 서초동: '서초구', 내곡동: '서초구', 염곡동: '서초구', 신원동: '서초구',
+      잠실동: '송파구', 신천동: '송파구', 풍납동: '송파구', 송파동: '송파구', 석촌동: '송파구',
+      삼전동: '송파구', 가락동: '송파구', 문정동: '송파구', 장지동: '송파구', 방이동: '송파구',
+      오금동: '송파구', 거여동: '송파구', 마천동: '송파구'
+    };
+
+    let state = {
+      search: '',
+      type: 'ALL',
+      category: 'ALL',
+      status: 'ALL',
+      dong: 'ALL',
+      selectedId: null,
+      properties: [],
+      customers: []
+    };
+
+    function getPassword() {
+      return localStorage.getItem(STORAGE_KEYS.PW) || '1234';
+    }
+
+    function loadData() {
+      const savedProps = localStorage.getItem(STORAGE_KEYS.PROPS);
+      if (savedProps) {
+        try { state.properties = JSON.parse(savedProps); } catch (_) { state.properties = []; }
+      } else {
+        state.properties = [
+          {
+            id: 'p_1',
+            category: '아파트',
+            tradeType: '전세',
+            dong: '대치동',
+            complexName: '래미안대치팰리스',
+            unitInfo: '104동 1202호',
+            deposit: 165000,
+            monthly: 0,
+            salePrice: 0,
+            area: '84㎡ (34평)',
+            status: 'ACTIVE',
+            moveIn: '즉시입주',
+            ownerName: '이OO',
+            ownerPhone: '010-2345-6789',
+            options: '시스템에어컨, 남동향, 주차2대',
+            memo: '학군 문의 많음, 집주인 협의 가능',
+            x: 52, y: 42
+          },
+          {
+            id: 'p_2',
+            category: '사무실',
+            tradeType: '월세',
+            dong: '역삼동',
+            complexName: '테헤란로타워',
+            unitInfo: '9층 901호',
+            deposit: 5000,
+            monthly: 420,
+            salePrice: 0,
+            area: '148㎡ (45평)',
+            status: 'IN_PROGRESS',
+            moveIn: '다음달 중순',
+            ownerName: '최OO',
+            ownerPhone: '010-8765-4321',
+            options: '룸3개, 탕비실, 냉난방기 완비',
+            memo: '가계약 협의 중',
+            x: 38, y: 35
+          }
+        ];
+        saveProperties();
+      }
+
+      const savedCusts = localStorage.getItem(STORAGE_KEYS.CUSTS);
+      if (savedCusts) {
+        try { state.customers = JSON.parse(savedCusts); } catch (_) { state.customers = []; }
+      }
+    }
+
+    function saveProperties() {
+      localStorage.setItem(STORAGE_KEYS.PROPS, JSON.stringify(state.properties));
+    }
+
+    function saveCustomers() {
+      localStorage.setItem(STORAGE_KEYS.CUSTS, JSON.stringify(state.customers));
+    }
+
+    function initAuth() {
+      const isLoggedIn = localStorage.getItem(STORAGE_KEYS.AUTH) === 'true';
+      if (isLoggedIn) {
+        document.getElementById('loginScreen').classList.add('hidden');
+        document.getElementById('mainApp').classList.remove('hidden');
+        document.getElementById('mainApp').classList.add('flex');
+        loadData();
+        renderProperties();
+      } else {
+        document.getElementById('loginScreen').classList.remove('hidden');
+        document.getElementById('mainApp').classList.add('hidden');
+      }
+      lucide.createIcons();
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const id = document.getElementById('loginIdInput').value.trim();
+      const pw = document.getElementById('loginPwInput').value;
+      const err = document.getElementById('loginErrorMsg');
+      if (id === 'admin' && pw === getPassword()) {
+        err.classList.add('hidden');
+        localStorage.setItem(STORAGE_KEYS.AUTH, 'true');
+        initAuth();
+      } else {
+        err.classList.remove('hidden');
+      }
+    }
+
+    function handleLogout() {
+      localStorage.removeItem(STORAGE_KEYS.AUTH);
+      location.reload();
+    }
+
+    function syncSearchAndRender(val) {
+      state.search = val;
+      const d = document.getElementById('searchInput');
+      const m = document.getElementById('mobileSearchInput');
+      if (d && d.value !== val) d.value = val;
+      if (m && m.value !== val) m.value = val;
+      renderProperties();
+    }
+
+    function syncFilterAndRender(kind, val) {
+      if (kind === 'type') {
+        state.type = val;
+        const d = document.getElementById('typeFilter');
+        const m = document.getElementById('mobileTypeFilter');
+        if (d) d.value = val;
+        if (m) m.value = val;
+      } else if (kind === 'category') {
+        state.category = val;
+        const d = document.getElementById('categoryFilter');
+        const m = document.getElementById('mobileCategoryFilter');
+        if (d) d.value = val;
+        if (m) m.value = val;
+      }
+      renderProperties();
+    }
+
+    function setStatusFilter(status) {
+      state.status = status;
+      document.querySelectorAll('.status-tab-btn').forEach(btn => {
+        const active = btn.dataset.statusTab === status;
+        btn.className = active
+          ? 'status-tab-btn py-1.5 px-1 rounded-lg font-bold bg-slate-900 text-white shadow-xs transition'
+          : 'status-tab-btn py-1.5 px-1 rounded-lg font-semibold text-slate-700 hover:bg-white/70 transition';
+      });
+      renderProperties();
+    }
+
+    function filterByDong(dong) {
+      state.dong = dong;
+      document.querySelectorAll('.dong-chip').forEach(chip => {
+        const isSelected = chip.dataset.dong === dong;
+        chip.classList.toggle('ring-2', isSelected);
+        chip.classList.toggle('ring-amber-400', isSelected);
+      });
+      renderProperties();
+    }
+
+    function formatPrice(p) {
+      if (p.tradeType === '매매') return `매매 ${(Number(p.salePrice) || 0).toLocaleString()}만`;
+      if (p.tradeType === '전세') return `전세 ${(Number(p.deposit) || 0).toLocaleString()}만`;
+      return `월세 ${(Number(p.deposit) || 0).toLocaleString()} / ${(Number(p.monthly) || 0).toLocaleString()}만`;
+    }
+
+    function statusBadge(status) {
+      if (status === 'IN_PROGRESS') return '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-100 text-indigo-800">2.계약진행중</span>';
+      if (status === 'SOLD') return '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">3.계약완료</span>';
+      return '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-900">1.매물물건</span>';
+    }
+
+    function getFilteredList() {
+      const q = state.search.trim().toLowerCase();
+      const hideSold = document.getElementById('hideSoldCheckbox')?.checked;
+
+      return state.properties.filter(p => {
+        if (hideSold && p.status === 'SOLD') return false;
+        if (state.status !== 'ALL' && p.status !== state.status) return false;
+        if (state.type !== 'ALL' && p.tradeType !== state.type) return false;
+        if (state.category !== 'ALL' && p.category !== state.category) return false;
+        if (state.dong !== 'ALL') {
+          if (state.dong.startsWith('GU:')) {
+            const gu = state.dong.slice(3);
+            if (GU_BY_DONG[p.dong] !== gu) return false;
+          } else if (p.dong !== state.dong) {
+            return false;
+          }
+        }
+        if (q) {
+          const blob = `${p.dong} ${p.complexName} ${p.unitInfo} ${p.ownerName} ${p.ownerPhone} ${p.options} ${p.memo}`.toLowerCase();
+          if (!blob.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderProperties() {
+      const all = state.properties;
+      document.getElementById('cnt_ALL').textContent = all.length;
+      document.getElementById('cnt_ACTIVE').textContent = all.filter(x => x.status === 'ACTIVE').length;
+      document.getElementById('cnt_IN_PROGRESS').textContent = all.filter(x => x.status === 'IN_PROGRESS').length;
+      document.getElementById('cnt_SOLD').textContent = all.filter(x => x.status === 'SOLD').length;
+
+      const list = getFilteredList();
+      document.getElementById('propertyCount').textContent = list.length;
+
+      const container = document.getElementById('propertyList');
+      if (!list.length) {
+        container.innerHTML = '<div class="text-center py-12 text-xs text-slate-400">조건에 맞는 매물이 없습니다.</div>';
+      } else {
+        container.innerHTML = list.map(p => {
+          const selected = state.selectedId === p.id;
+          return `
+            <div onclick="selectProperty('${p.id}')" class="p-3.5 rounded-xl border ${selected ? 'border-amber-700 bg-amber-50/40 shadow-sm' : 'border-slate-200 bg-white hover:border-slate-300'} cursor-pointer transition space-y-2">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-slate-100 text-slate-700">${p.dong} · ${p.category}</span>
+                    ${statusBadge(p.status)}
+                  </div>
+                  <h3 class="text-sm font-bold text-slate-900 mt-1">${p.complexName} <span class="text-xs font-normal text-slate-500">${p.unitInfo || ''}</span></h3>
+                </div>
+                <span class="text-xs font-extrabold text-amber-900 whitespace-nowrap">${formatPrice(p)}</span>
+              </div>
+              <div class="text-[11px] text-slate-600 flex items-center justify-between gap-2">
+                <span>${p.area || '면적 미기재'} · ${p.moveIn || '입주협의'}</span>
+                <span class="text-slate-500">${p.ownerPhone || ''}</span>
+              </div>
+              ${p.options ? `<p class="text-[11px] text-slate-500 truncate">${p.options}</p>` : ''}
+              ${p.memo ? `<p class="text-[11px] text-amber-900/80 bg-amber-50/70 px-2 py-1 rounded">메모: ${p.memo}</p>` : ''}
+              <div class="pt-1 flex items-center justify-end gap-2 border-t border-slate-100">
+                <button type="button" onclick="event.stopPropagation(); openEditModal('${p.id}')" class="text-[11px] font-semibold text-slate-600 hover:text-amber-800 px-2 py-0.5 rounded bg-slate-100">수정</button>
+                <button type="button" onclick="event.stopPropagation(); deleteProperty('${p.id}')" class="text-[11px] font-semibold text-rose-600 hover:bg-rose-50 px-2 py-0.5 rounded">삭제</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      renderMapMarkers(list);
+      lucide.createIcons();
+    }
+
+    function renderMapMarkers(list) {
+      const layer = document.getElementById('mapMarkersLayer');
+      if (!layer) return;
+      layer.innerHTML = list.map((p, idx) => {
+        const left = p.x ?? (20 + ((idx * 17) % 65));
+        const top = p.y ?? (22 + ((idx * 23) % 58));
+        const active = state.selectedId === p.id;
+        return `
+          <button type="button" onclick="selectProperty('${p.id}')" style="left:${left}%; top:${top}%;" class="absolute -translate-x-1/2 -translate-y-1/2 px-2.5 py-1 rounded-full text-[11px] font-bold shadow-md transition ${active ? 'bg-amber-800 text-white scale-110 z-20' : 'bg-white text-slate-800 border border-slate-300 hover:border-amber-700 z-10'}">
+            ${p.dong} · ${p.complexName}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectProperty(id) {
+      state.selectedId = id;
+      renderProperties();
+    }
+
+    function switchMobileTab(tab) {
+      const listPanel = document.getElementById('listPanel');
+      const mapPanel = document.getElementById('mapPanel');
+      const tabList = document.getElementById('tabListBtn');
+      const tabMap = document.getElementById('tabMapBtn');
+      if (tab === 'map') {
+        listPanel.classList.add('hidden');
+        mapPanel.classList.remove('hidden');
+        tabMap.className = 'flex flex-col items-center justify-center gap-0.5 text-amber-800 font-bold text-xs bg-amber-50/40';
+        tabList.className = 'flex flex-col items-center justify-center gap-0.5 text-slate-500 font-medium text-xs';
+      } else {
+        mapPanel.classList.add('hidden');
+        listPanel.classList.remove('hidden');
+        tabList.className = 'flex flex-col items-center justify-center gap-0.5 text-amber-800 font-bold text-xs bg-amber-50/40';
+        tabMap.className = 'flex flex-col items-center justify-center gap-0.5 text-slate-500 font-medium text-xs';
+      }
+    }
+
+    function toggleSection(secId) {
+      const body = document.getElementById(`body_${secId}`);
+      const icon = document.getElementById(`icon_${secId}`);
+      if (!body) return;
+      body.classList.toggle('hidden');
+      if (icon) icon.classList.toggle('-rotate-90');
+    }
+
+    function autoCollapseOnInput(el, secId) {
+      if (el.value.trim()) {
+        const body = document.getElementById(`body_${secId}`);
+        if (body && !body.classList.contains('hidden')) {
+          toggleSection(secId);
+        }
+      }
+      updateSectionSummaries();
+    }
+
+    function toggleAllSections() {
+      const bodies = ['sec1', 'sec2', 'sec3', 'sec4'].map(id => document.getElementById(`body_${id}`));
+      const anyOpen = bodies.some(b => b && !b.classList.contains('hidden'));
+      ['sec1', 'sec2', 'sec3', 'sec4'].forEach(id => {
+        const b = document.getElementById(`body_${id}`);
+        const ic = document.getElementById(`icon_${id}`);
+        if (!b) return;
+        if (anyOpen) {
+          b.classList.add('hidden');
+          ic?.classList.add('-rotate-90');
+        } else {
+          b.classList.remove('hidden');
+          ic?.classList.remove('-rotate-90');
+        }
+      });
+      updateSectionSummaries();
+    }
+
+    function updateSectionSummaries() {
+      const dong = document.getElementById('regDong')?.value || '';
+      const name = document.getElementById('regComplexName')?.value || '';
+      const unit = document.getElementById('regUnitInfo')?.value || '';
+      document.getElementById('sum_sec1').textContent = [dong, name, unit].filter(Boolean).join(' ');
+
+      const trade = document.getElementById('regTradeType')?.value || '';
+      const dep = document.getElementById('regDeposit')?.value || '';
+      const mon = document.getElementById('regMonthly')?.value || '';
+      const sale = document.getElementById('regSalePrice')?.value || '';
+      const priceStr = trade === '매매' ? `${sale}만` : trade === '전세' ? `${dep}만` : `${dep}/${mon}만`;
+      document.getElementById('sum_sec2').textContent = `${trade} ${priceStr}`;
+
+      const owner = document.getElementById('regOwnerName')?.value || '';
+      const phone = document.getElementById('regOwnerPhone')?.value || '';
+      document.getElementById('sum_sec3').textContent = [owner, phone].filter(Boolean).join(' · ');
+
+      const opt = document.getElementById('regOptions')?.value || '';
+      document.getElementById('sum_sec4').textContent = opt;
+    }
+
+    function handleTradeTypeChange() {
+      const trade = document.getElementById('regTradeType').value;
+      const depField = document.getElementById('depositField');
+      const monField = document.getElementById('monthlyField');
+      const saleField = document.getElementById('saleField');
+      if (trade === '매매') {
+        depField.classList.add('hidden');
+        monField.classList.add('hidden');
+        saleField.classList.remove('hidden');
+      } else if (trade === '전세') {
+        depField.classList.remove('hidden');
+        monField.classList.add('hidden');
+        saleField.classList.add('hidden');
+      } else {
+        depField.classList.remove('hidden');
+        monField.classList.remove('hidden');
+        saleField.classList.add('hidden');
+      }
+      updateSectionSummaries();
+    }
+
+    function openRegisterModal() {
+      document.getElementById('editPropertyId').value = '';
+      document.getElementById('modalFormTitle').innerHTML = '<i data-lucide="building-2" class="w-4 h-4 text-amber-800"></i> 신규 매물 등록';
+      document.getElementById('registerForm').reset();
+      ['sec1', 'sec2', 'sec3', 'sec4'].forEach(id => {
+        document.getElementById(`body_${id}`)?.classList.remove('hidden');
+        document.getElementById(`icon_${id}`)?.classList.remove('-rotate-90');
+      });
+      handleTradeTypeChange();
+      const modal = document.getElementById('registerModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function openEditModal(id) {
+      const p = state.properties.find(x => x.id === id);
+      if (!p) return;
+      openRegisterModal();
+      document.getElementById('editPropertyId').value = p.id;
+      document.getElementById('modalFormTitle').innerHTML = '<i data-lucide="edit-3" class="w-4 h-4 text-amber-800"></i> 매물 정보 수정';
+      document.getElementById('regCategory').value = p.category;
+      document.getElementById('regTradeType').value = p.tradeType;
+      document.getElementById('regDong').value = p.dong;
+      document.getElementById('regComplexName').value = p.complexName;
+      document.getElementById('regUnitInfo').value = p.unitInfo || '';
+      document.getElementById('regDeposit').value = p.deposit || '';
+      document.getElementById('regMonthly').value = p.monthly || '';
+      document.getElementById('regSalePrice').value = p.salePrice || '';
+      document.getElementById('regArea').value = p.area || '';
+      document.getElementById('regStatus').value = p.status || 'ACTIVE';
+      document.getElementById('regMoveIn').value = p.moveIn || '';
+      document.getElementById('regOwnerName').value = p.ownerName || '';
+      document.getElementById('regOwnerPhone').value = p.ownerPhone || '';
+      document.getElementById('regOptions').value = p.options || '';
+      document.getElementById('regMemo').value = p.memo || '';
+      handleTradeTypeChange();
+    }
+
+    function closeRegisterModal() {
+      const modal = document.getElementById('registerModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function handleRegisterSubmit(e) {
+      e.preventDefault();
+      const editId = document.getElementById('editPropertyId').value;
+      const existing = state.properties.find(x => x.id === editId);
+      const item = {
+        id: editId || `p_${Date.now()}`,
+        category: document.getElementById('regCategory').value,
+        tradeType: document.getElementById('regTradeType').value,
+        dong: document.getElementById('regDong').value,
+        complexName: document.getElementById('regComplexName').value.trim(),
+        unitInfo: document.getElementById('regUnitInfo').value.trim(),
+        deposit: Number(document.getElementById('regDeposit').value) || 0,
+        monthly: Number(document.getElementById('regMonthly').value) || 0,
+        salePrice: Number(document.getElementById('regSalePrice').value) || 0,
+        area: document.getElementById('regArea').value.trim(),
+        status: document.getElementById('regStatus').value,
+        moveIn: document.getElementById('regMoveIn').value.trim(),
+        ownerName: document.getElementById('regOwnerName').value.trim(),
+        ownerPhone: document.getElementById('regOwnerPhone').value.trim(),
+        options: document.getElementById('regOptions').value.trim(),
+        memo: document.getElementById('regMemo').value.trim(),
+        x: existing?.x ?? (20 + Math.floor(Math.random() * 65)),
+        y: existing?.y ?? (22 + Math.floor(Math.random() * 58))
+      };
+
+      if (editId) {
+        state.properties = state.properties.map(x => x.id === editId ? item : x);
+      } else {
+        state.properties.unshift(item);
+      }
+      saveProperties();
+      closeRegisterModal();
+      renderProperties();
+    }
+
+    function deleteProperty(id) {
+      if (!confirm('이 매물을 삭제하시겠습니까?')) return;
+      state.properties = state.properties.filter(x => x.id !== id);
+      if (state.selectedId === id) state.selectedId = null;
+      saveProperties();
+      renderProperties();
+    }
+
+    function openCustomerModal() {
+      renderCustomers();
+      const m = document.getElementById('customerModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeCustomerModal() {
+      const m = document.getElementById('customerModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function addCustomerNote(e) {
+      e.preventDefault();
+      state.customers.unshift({
+        id: `c_${Date.now()}`,
+        name: document.getElementById('custName').value.trim(),
+        phone: document.getElementById('custPhone').value.trim(),
+        need: document.getElementById('custNeed').value.trim(),
+        createdAt: new Date().toLocaleDateString('ko-KR')
+      });
+      saveCustomers();
+      e.target.reset();
+      renderCustomers();
+    }
+
+    function deleteCustomer(id) {
+      state.customers = state.customers.filter(c => c.id !== id);
+      saveCustomers();
+      renderCustomers();
+    }
+
+    function renderCustomers() {
+      const el = document.getElementById('customerList');
+      if (!state.customers.length) {
+        el.innerHTML = '<div class="text-center py-6 text-slate-400">등록된 손님 문의가 없습니다.</div>';
+        return;
+      }
+      el.innerHTML = state.customers.map(c => `
+        <div class="p-2.5 rounded-xl border border-slate-200 flex items-start justify-between gap-2">
+          <div>
+            <div class="font-bold text-slate-900">${c.name} <span class="font-normal text-slate-500">${c.phone || ''}</span> <span class="text-[10px] text-slate-400">${c.createdAt}</span></div>
+            <div class="text-slate-700 mt-0.5">${c.need}</div>
+          </div>
+          <button type="button" onclick="deleteCustomer('${c.id}')" class="text-rose-600 hover:bg-rose-50 px-2 py-0.5 rounded text-[11px] font-semibold">삭제</button>
+        </div>
+      `).join('');
+    }
+
+    function openPwChangeModal() {
+      const m = document.getElementById('pwChangeModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closePwChangeModal() {
+      const m = document.getElementById('pwChangeModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function handlePwChange(e) {
+      e.preventDefault();
+      const cur = document.getElementById('currentPwInput').value;
+      const next = document.getElementById('newPwInput').value;
+      if (cur !== getPassword()) {
+        alert('현재 비밀번호가 일치하지 않습니다.');
+        return;
+      }
+      localStorage.setItem(STORAGE_KEYS.PW, next);
+      alert('비밀번호가 변경되었습니다.');
+      e.target.reset();
+      closePwChangeModal();
+    }
+
+    function downloadExcelTemplate() {
+      const rows = [{
+        매물종류: '아파트', 거래유형: '전세', 법정동: '역삼동', 단지명: '역삼래미안',
+        동호수층: '101동 802호', 보증금만원: 95000, 월세만원: 0, 매매가만원: 0,
+        면적: '84㎡', 진행상태: 'ACTIVE', 입주가능일: '즉시입주',
+        소유주명: '홍길동', 연락처: '010-0000-0000', 옵션: '에어컨, 주차1대', 메모: '샘플 행'
+      }];
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, '매물양식');
+      XLSX.writeFile(wb, '강남부동산_매물양식.xlsx');
+    }
+
+    function exportExcel() {
+      const ws = XLSX.utils.json_to_sheet(state.properties);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, '매물장부');
+      XLSX.writeFile(wb, `강남부동산_매물장부_${new Date().toISOString().slice(0, 10)}.xlsx`);
+    }
+
+    function importExcel(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = evt => {
+        const data = new Uint8Array(evt.target.result);
+        const wb = XLSX.read(data, { type: 'array' });
+        const first = wb.Sheets[wb.SheetNames[0]];
+        const json = XLSX.utils.sheet_to_json(first);
+        if (!Array.isArray(json) || !json.length) return;
+        const mapped = json.map((r, i) => ({
+          id: r.id || `imp_${Date.now()}_${i}`,
+          category: r.category || r.매물종류 || '아파트',
+          tradeType: r.tradeType || r.거래유형 || '월세',
+          dong: r.dong || r.법정동 || '역삼동',
+          complexName: r.complexName || r.단지명 || '미기재',
+          unitInfo: r.unitInfo || r.동호수층 || '',
+          deposit: Number(r.deposit ?? r.보증금만원 ?? 0) || 0,
+          monthly: Number(r.monthly ?? r.월세만원 ?? 0) || 0,
+          salePrice: Number(r.salePrice ?? r.매매가만원 ?? 0) || 0,
+          area: r.area || r.면적 || '',
+          status: r.status || r.진행상태 || 'ACTIVE',
+          moveIn: r.moveIn || r.입주가능일 || '',
+          ownerName: r.ownerName || r.소유주명 || '',
+          ownerPhone: r.ownerPhone || r.연락처 || '',
+          options: r.options || r.옵션 || '',
+          memo: r.memo || r.메모 || '',
+          x: 20 + ((i * 15) % 65),
+          y: 22 + ((i * 19) % 58)
+        }));
+        state.properties = [...mapped, ...state.properties];
+        saveProperties();
+        renderProperties();
+        e.target.value = '';
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function exportData() {
+      const blob = new Blob([JSON.stringify({ properties: state.properties, customers: state.customers }, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `강남부동산_백업_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+    }
+
+    function importData(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = evt => {
+        try {
+          const parsed = JSON.parse(evt.target.result);
+          if (Array.isArray(parsed.properties)) {
+            state.properties = parsed.properties;
+            saveProperties();
+          }
+          if (Array.isArray(parsed.customers)) {
+            state.customers = parsed.customers;
+            saveCustomers();
+          }
+          renderProperties();
+        } catch (_) {
+          alert('올바른 백업 JSON 파일이 아닙니다.');
+        }
+        e.target.value = '';
+      };
+      reader.readAsText(file);
+    }
+
+    window.addEventListener('DOMContentLoaded', initAuth);
+  </script>
+</body>
+</html>
