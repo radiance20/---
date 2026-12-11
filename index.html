@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>강남부동산닷컴 | 전용 매물 관리 시스템 v2.5</title>
+  <title>강남빌딩케어 매물장 | 전용 매물 관리 시스템</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
@@ -31,7 +31,7 @@
         <div class="w-12 h-12 rounded-xl bg-amber-800 text-white flex items-center justify-center font-bold text-2xl shadow-md mb-3">
           강
         </div>
-        <h1 class="text-xl font-bold text-slate-900">강남부동산닷컴</h1>
+        <h1 class="text-xl font-bold text-slate-900">강남빌딩케어 매물장</h1>
         <p class="text-xs text-slate-500 mt-1">관계자 전용 중개 매물 장부 · PC/모바일 실시간 연동</p>
       </div>
 
@@ -78,13 +78,9 @@
         </div>
         <div>
           <div class="flex items-center gap-1.5">
-            <h1 class="text-sm sm:text-lg font-bold tracking-tight text-slate-900">강남부동산닷컴</h1>
-            <span id="syncBadge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">
-              <span id="syncDot" class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
-              <span id="syncText">연결중</span>
-            </span>
+            <h1 class="text-sm sm:text-lg font-bold tracking-tight text-slate-900 whitespace-nowrap">강남빌딩케어 매물장</h1>
           </div>
-          <p class="hidden sm:block text-[11px] text-slate-500">PC · 모바일 실시간 클라우드 연동 매물 장부</p>
+          <p class="hidden sm:block text-[11px] text-slate-500 whitespace-nowrap">PC · 모바일 실시간 클라우드 연동 매물 장부</p>
         </div>
       </div>
 
@@ -1877,7 +1873,7 @@
       const ws = XLSX.utils.json_to_sheet(rows);
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, '매물양식');
-      XLSX.writeFile(wb, '강남부동산_매물양식.xlsx');
+      XLSX.writeFile(wb, '강남빌딩케어_매물양식.xlsx');
     };
 
     window.exportExcel = function() {
@@ -1890,7 +1886,7 @@
       })));
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, '매물장부');
-      XLSX.writeFile(wb, `강남부동산_매물장부_${new Date().toISOString().slice(0, 10)}.xlsx`);
+      XLSX.writeFile(wb, `강남빌딩케어_매물장부_${new Date().toISOString().slice(0, 10)}.xlsx`);
     };
 
     window.importExcel = function(e) {
@@ -1947,7 +1943,7 @@
       const blob = new Blob([JSON.stringify({ properties: state.properties, customers: state.customers }, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = `강남부동산_백업_${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = `강남빌딩케어_백업_${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
     };
 
