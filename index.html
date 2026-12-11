@@ -85,11 +85,13 @@
       </div>
 
       <div class="hidden lg:flex items-center gap-2 bg-slate-100 p-1.5 rounded-xl border border-slate-200">
-        <div class="relative">
-          <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5"></i>
-          <input type="text" id="searchInput" placeholder="단지명, 동, 전화번호, 옵션, 메모 검색..."
-            class="pl-9 pr-3 py-1.5 bg-white rounded-lg text-sm w-72 focus:outline-none focus:ring-2 focus:ring-amber-700/30"
-            oninput="syncSearchAndRender(this.value)" />
+        <div class="relative flex items-center gap-1">
+          <div class="relative">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5"></i>
+            <input type="text" id="searchInput" placeholder="단지명, 동, 전화번호, 옵션, 메모 검색..."
+              class="pl-9 pr-3 py-1.5 bg-white rounded-lg text-sm w-72 focus:outline-none focus:ring-2 focus:ring-amber-700/30"
+              oninput="syncSearchAndRender(this.value)" />
+          </div>
         </div>
         <select id="typeFilter" onchange="syncFilterAndRender('type', this.value)" class="bg-white text-sm px-3 py-1.5 rounded-lg border-none focus:outline-none cursor-pointer font-medium text-slate-700">
           <option value="ALL">거래유형 전체</option>
@@ -111,9 +113,6 @@
       <div id="mobileActionGroup" class="flex items-center gap-1.5 sm:gap-2 flex-1 sm:flex-initial justify-end min-w-0 ml-2">
         <button onclick="openPwChangeModal()" title="비밀번호 변경" class="hidden sm:flex items-center gap-1 px-2.5 py-2 text-xs font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition">
           <i data-lucide="key-round" class="w-3.5 h-3.5"></i> <span>비번변경</span>
-        </button>
-        <button onclick="downloadExcelTemplate()" title="연동 양식 파일 다운로드" class="hidden sm:flex items-center gap-1 px-2.5 py-2 text-xs font-semibold text-teal-800 bg-teal-50 hover:bg-teal-100 border border-teal-200 rounded-lg transition">
-          <i data-lucide="file-down" class="w-3.5 h-3.5"></i> <span>양식받기</span>
         </button>
         <button onclick="exportExcel()" title="엑셀/CSV 다운로드" class="hidden sm:flex items-center gap-1 px-2.5 py-2 text-xs font-semibold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 rounded-lg transition">
           <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i> <span>엑셀다운</span>
@@ -143,11 +142,13 @@
 
     <!-- 모바일 검색/필터 -->
     <div class="lg:hidden bg-white border-b border-slate-200 px-3 py-2 flex items-center gap-1.5 shrink-0">
-      <div class="relative flex-1">
-        <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5"></i>
-        <input type="text" id="mobileSearchInput" placeholder="단지명, 동, 연락처 검색..."
-          class="w-full pl-8 pr-2.5 py-1.5 bg-slate-100 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-amber-700/30"
-          oninput="syncSearchAndRender(this.value)" />
+      <div class="relative flex-1 flex items-center gap-1 min-w-0">
+        <div class="relative flex-1 min-w-0">
+          <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5"></i>
+          <input type="text" id="mobileSearchInput" placeholder="단지명, 동, 연락처 검색..."
+            class="w-full pl-8 pr-2 py-1.5 bg-slate-100 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-amber-700/30"
+            oninput="syncSearchAndRender(this.value)" />
+        </div>
       </div>
       <select id="mobileTypeFilter" onchange="syncFilterAndRender('type', this.value)" class="bg-slate-100 text-xs px-2 py-1.5 rounded-lg font-medium text-slate-700">
         <option value="ALL">유형</option>
@@ -306,103 +307,19 @@
   <!-- 3. 신규 매물 등록 / 수정 모달 -->
   <div id="registerModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs hidden items-end sm:items-center justify-center z-50 sm:p-4">
     <div class="bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl w-full max-w-2xl overflow-hidden">
-      <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between bg-slate-50">
-        <div class="flex items-center gap-2">
-          <h2 id="modalFormTitle" class="text-base font-bold text-slate-900 flex items-center gap-1.5">
+      <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between bg-slate-50 gap-2">
+        <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap min-w-0">
+          <h2 id="modalFormTitle" class="text-sm sm:text-base font-bold text-slate-900 flex items-center gap-1.5 whitespace-nowrap">
             <i data-lucide="building-2" class="w-4 h-4 text-amber-800"></i> 신규 매물 등록
           </h2>
-          <button type="button" onclick="toggleAllSections()" id="toggleAllBtn" class="text-[11px] px-2 py-0.5 rounded bg-amber-100 text-amber-900 font-semibold hover:bg-amber-200 transition">
+          <button type="button" onclick="toggleAllSections()" id="toggleAllBtn" class="text-[11px] px-2 py-1 rounded bg-amber-100 text-amber-900 font-semibold hover:bg-amber-200 transition whitespace-nowrap">
             전체 접기/펴기
           </button>
         </div>
-        <button onclick="closeRegisterModal()" class="text-slate-400 hover:text-slate-600 p-1">
+        <button onclick="closeRegisterModal()" class="text-slate-400 hover:text-slate-600 p-1 shrink-0">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
-
-      <form id="registerForm" onsubmit="handleRegisterSubmit(event)" class="p-3.5 sm:p-4 space-y-3 max-h-[85vh] overflow-y-auto text-sm bg-stone-50/60">
-        <input type="hidden" id="editPropertyId" value="" />
-
-        <!-- 1. 기본 정보 및 위치 -->
-        <div class="bg-white rounded-xl border border-slate-200 shadow-2xs overflow-hidden">
-          <button type="button" onclick="toggleSection('sec1')" class="w-full px-3.5 py-2.5 flex items-center justify-between text-left bg-slate-50/80 hover:bg-slate-100/70 transition border-b border-slate-100">
-            <span class="text-xs font-bold text-amber-950 flex items-center gap-1.5">
-              <i data-lucide="target" class="w-3.5 h-3.5 text-amber-800"></i>
-              1. 기본 정보 및 위치
-              <span id="sum_sec1" class="font-semibold text-amber-800 ml-1">[1.매물물건] · 아파트 · 월세 · 역삼동</span>
-            </span>
-            <i data-lucide="chevron-down" id="icon_sec1" class="w-4 h-4 text-slate-500 transition-transform"></i>
-          </button>
-          <div id="body_sec1" class="p-3.5 space-y-3">
-            <div class="grid grid-cols-3 gap-2">
-              <div>
-                <label class="block text-[11px] font-bold text-slate-700 mb-1">매물 종류 *</label>
-                <select id="regCategory" required onchange="updateSectionSummaries()" class="w-full border border-slate-300 bg-white rounded-lg px-2 py-2 text-xs font-medium">
-                  <option value="아파트">아파트</option>
-                  <option value="오피스텔">오피스텔</option>
-                  <option value="빌라">빌라</option>
-                  <option value="단독/다가구">단독/다가구</option>
-                  <option value="상가">상가</option>
-                  <option value="사무실">사무실</option>
-                </select>
-              </div>
-              <div>
-                <label class="block text-[11px] font-bold text-slate-700 mb-1">거래 유형 *</label>
-                <select id="regTradeType" required onchange="handleTradeTypeChange()" class="w-full border border-slate-300 bg-white rounded-lg px-2 py-2 text-xs font-medium">
-                  <option value="월세">월세</option>
-                  <option value="전세">전세</option>
-                  <option value="매매">매매</option>
-                </select>
-              </div>
-              <div>
-                <label class="block text-[11px] font-bold text-slate-700 mb-1">법정동 *</label>
-                <select id="regDong" required onchange="updateSectionSummaries()" class="w-full border border-slate-300 bg-white rounded-lg px-2 py-2 text-xs font-medium">
-                  <optgroup label="강남구">
-                    <option value="역삼동" selected>역삼동 (강남구)</option>
-                    <option value="개포동">개포동 (강남구)</option>
-                    <option value="청담동">청담동 (강남구)</option>
-                    <option value="삼성동">삼성동 (강남구)</option>
-                    <option value="대치동">대치동 (강남구)</option>
-                    <option value="신사동">신사동 (강남구)</option>
-                    <option value="논현동">논현동 (강남구)</option>
-                    <option value="압구정동">압구정동 (강남구)</option>
-                    <option value="세곡동">세곡동 (강남구)</option>
-                    <option value="자곡동">자곡동 (강남구)</option>
-                    <option value="율현동">율현동 (강남구)</option>
-                    <option value="일원동">일원동 (강남구)</option>
-                    <option value="수서동">수서동 (강남구)</option>
-                    <option value="도곡동">도곡동 (강남구)</option>
-                  </optgroup>
-                  <optgroup label="서초구">
-                    <option value="방배동">방배동 (서초구)</option>
-                    <option value="양재동">양재동 (서초구)</option>
-                    <option value="우면동">우면동 (서초구)</option>
-                    <option value="원지동">원지동 (서초구)</option>
-                    <option value="잠원동">잠원동 (서초구)</option>
-                    <option value="반포동">반포동 (서초구)</option>
-                    <option value="서초동">서초동 (서초구)</option>
-                    <option value="내곡동">내곡동 (서초구)</option>
-                    <option value="염곡동">염곡동 (서초구)</option>
-                    <option value="신원동">신원동 (서초구)</option>
-                  </optgroup>
-                  <optgroup label="송파구">
-                    <option value="잠실동">잠실동 (송파구)</option>
-                    <option value="신천동">신천동 (송파구)</option>
-                    <option value="풍납동">풍납동 (송파구)</option>
-                    <option value="송파동">송파동 (송파구)</option>
-                    <option value="석촌동">석촌동 (송파구)</option>
-                    <option value="삼전동">삼전동 (송파구)</option>
-                    <option value="가락동">가락동 (송파구)</option>
-                    <option value="문정동">문정동 (송파구)</option>
-                    <option value="장지동">장지동 (송파구)</option>
-                    <option value="방이동">방이동 (송파구)</option>
-                    <option value="오금동">오금동 (송파구)</option>
-                    <option value="거여동">거여동 (송파구)</option>
-                    <option value="마천동">마천동 (송파구)</option>
-                  </optgroup>
-                </select>
-              </div>
-            </div>
 
             <div>
               <label class="block text-[11px] font-bold text-slate-700 mb-1">
@@ -455,6 +372,16 @@
                   <div>
                     <label class="block text-[11px] font-bold text-slate-700 mb-1">본계약일</label>
                     <input type="date" id="regMainContractDate" onchange="updateSectionSummaries()"
+                      class="w-full border border-slate-300 bg-white rounded-lg px-2.5 py-2 text-xs text-slate-800" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-bold text-slate-700 mb-1">잔금일</label>
+                    <input type="date" id="regBalanceDate" onchange="updateSectionSummaries()"
+                      class="w-full border border-slate-300 bg-white rounded-lg px-2.5 py-2 text-xs text-slate-800" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-bold text-slate-700 mb-1">계약종료일</label>
+                    <input type="date" id="regContractEndDate" onchange="updateSectionSummaries()"
                       class="w-full border border-slate-300 bg-white rounded-lg px-2.5 py-2 text-xs text-slate-800" />
                   </div>
                 </div>
@@ -1166,22 +1093,23 @@
       window.addEventListener('popstate', () => {
         if (localStorage.getItem(STORAGE_KEYS.AUTH) !== 'true') return;
 
-        // 열려 있는 등록/손님 모달이 있다면 모달만 닫고 로그인 화면으로는 절대 이동하지 않음
-        const regModal = document.getElementById('registerModal');
-        if (regModal && !regModal.classList.contains('hidden')) {
-          closeRegisterModal();
-        }
-        const custModal = document.getElementById('customerModal');
-        if (custModal && !custModal.classList.contains('hidden')) {
-          closeCustomerModal();
-        }
-        const pwModal = document.getElementById('pwChangeModal');
-        if (pwModal && !pwModal.classList.contains('hidden')) {
-          closePwChangeModal();
-        }
-        const detailModal = document.getElementById('detailModal');
-        if (detailModal && !detailModal.classList.contains('hidden')) {
-          closeDetailModal();
+        // 매물 상세보기나 등록/수정/손님/비번 모달이 열려 있으면 닫고 홈페이지(메인 장부) 화면을 표시
+        let closedAnyModal = false;
+        ['detailModal', 'registerModal', 'customerModal', 'pwChangeModal'].forEach(modalId => {
+          const m = document.getElementById(modalId);
+          if (m && !m.classList.contains('hidden')) {
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+            closedAnyModal = true;
+          }
+        });
+
+        // 모바일에서 '위치 현황' 탭을 보고 있었더라도 뒤로가기 시 '매물 목록' 홈 화면으로 복귀
+        if (!closedAnyModal) {
+          const mapPanel = document.getElementById('mapPanel');
+          if (mapPanel && !mapPanel.classList.contains('hidden') && window.innerWidth < 768) {
+            switchMobileTab('list');
+          }
         }
 
         document.getElementById('loginScreen').classList.add('hidden');
@@ -1232,7 +1160,48 @@
         try {
           history.replaceState({ gnRealtorSession: true, ts: Date.now() }, '', location.href);
         } catch (_) {}
-        initAuth();
+
+      recognition.onerror = (err) => {
+        console.warn('Voice search error:', err);
+        if (err.error === 'not-allowed' || err.error === 'service-not-allowed') {
+          alert('마이크 권한이 차단되어 있습니다. 주소창 왼쪽 자물쇠/설정 아이콘에서 마이크 권한을 허용해 주세요.');
+        } else {
+          alert('음성을 인식하지 못했습니다. 다시 버튼을 누르고 말씀해 주세요.');
+        }
+      };
+
+      recognition.onend = () => {
+        if (btnPc) btnPc.classList.remove('animate-pulse', 'ring-2', 'ring-amber-300');
+        if (btnMob) btnMob.classList.remove('animate-pulse', 'ring-2', 'ring-amber-300');
+      };
+
+      try {
+        recognition.start();
+      } catch (e) {
+        console.warn(e);
+      }
+    };
+
+      recognition.onerror = (err) => {
+        console.warn('Voice registration error:', err);
+        if (err.error === 'not-allowed' || err.error === 'service-not-allowed') {
+          alert('마이크 권한이 차단되어 있습니다. 주소창 왼쪽 아이콘에서 마이크 권한을 허용해 주세요.');
+            }
+      };
+
+      recognition.onend = () => {
+        if (voiceRegActive) {
+          try { recognition.start(); } catch (_) { stopVoiceRegistration(); }
+        }
+      };
+
+      try {
+        recognition.start();
+      } catch (_) {
+        }
+    };
+
+    initAuth();
       } else {
         err.classList.remove('hidden');
       }
@@ -1251,6 +1220,32 @@
       if (m && m.value !== val) m.value = val;
       renderProperties();
     };
+      }
+
+      // 단독 "5,600" 또는 "56000" 같은 숫자 표현도 보조 후보로 추가
+      const plainNums = text.match(/\d[\d,]{1,}/g) || [];
+      plainNums.forEach(nStr => {
+        const clean = nStr.replace(/,/g, '');
+        if (clean) {
+          manwonTargets.push(clean);
+          manwonTargets.push(Number(clean).toLocaleString('ko-KR'));
+        }
+      });
+
+      // 군더더기 말("짜리", "찾는 사람", "있는 사람", "손님 중", "보여줘", "찾아줘") 제거 후 핵심 키워드 추출
+      const cleaned = text
+        .replace(/손님\s*중(에)?|찾는\s*사람|있는\s*사람|구하는\s*사람|짜리|찾아\s*줘|찾아줘|보여\s*줘|보여줘|검색(해)?\s*줘?/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+
+      return {
+        searchTerm: cleaned || text,
+        tradeType,
+        wantCustomer,
+        manwonTargets
+      };
+    }
+
 
     function syncTradeCheckButtonsUI() {
       ['매매', '전세', '월세'].forEach(t => {
@@ -1400,8 +1395,9 @@
             ...(p.tenantContacts || []),
             ...(p.agencyContacts || [])
           ].join(' ');
-          const blob = `${p.dong} ${p.complexName} ${p.unitInfo} ${allContacts} ${(p.options || []).join(' ')} ${p.customOption || ''} ${p.memo || ''}`.toLowerCase();
-          if (!blob.includes(q)) return false;
+          const blob = `${p.dong} ${p.category} ${p.tradeType} ${p.complexName} ${p.unitInfo} ${p.depositText || ''} ${p.monthlyText || ''} ${allContacts} ${(p.options || []).join(' ')} ${p.customOption || ''} ${p.memo || ''}`.toLowerCase();
+          const directHit = blob.includes(q);
+          if (!directHit) return false;
         }
         return true;
       });
@@ -1482,9 +1478,10 @@
               </div>
               ${contactLinesHtml ? `<div class="text-[11px] bg-slate-50 border border-slate-200/80 rounded-lg px-2.5 py-1.5 space-y-1">${contactLinesHtml}</div>` : ''}
               ${optList.length ? `<p class="text-[11px] text-slate-500 truncate">${optList.join(', ')}</p>` : ''}
-              ${(p.status === 'IN_PROGRESS' && (p.preContractDate || p.mainContractDate || p.contractLandlord || p.contractTenant || p.jointAgency)) ? `
+              ${(p.status === 'IN_PROGRESS' && (p.preContractDate || p.mainContractDate || p.balanceDate || p.contractEndDate || p.contractLandlord || p.contractTenant || p.jointAgency)) ? `
                 <div class="text-[11px] text-indigo-950 bg-indigo-50/80 border border-indigo-100 px-2.5 py-1.5 rounded-lg space-y-0.5">
                   <div class="font-bold">가계약 ${p.preContractDate || '-'} · 본계약 ${p.mainContractDate || '-'}</div>
+                  <div class="font-bold">잔금일 ${p.balanceDate || '-'} · 계약종료일 ${p.contractEndDate || '-'}</div>
                   ${p.contractLandlord ? `<div>임대인: ${linkifyPhones(p.contractLandlord)}</div>` : ''}
                   ${p.contractTenant ? `<div>임차인: ${linkifyPhones(p.contractTenant)}</div>` : ''}
                   ${p.jointAgency ? `<div>공동중개: ${linkifyPhones(p.jointAgency)}</div>` : ''}
@@ -1556,10 +1553,11 @@
             <div><span class="text-slate-400">단지/건물명:</span> <strong class="text-slate-900">${p.complexName || '-'}</strong></div>
             <div class="col-span-2"><span class="text-slate-400">상세주소/동·호수:</span> <strong class="text-slate-800">${p.unitInfo || '-'}</strong></div>
           </div>
-          ${(p.status === 'IN_PROGRESS' && (p.preContractDate || p.mainContractDate || p.contractLandlord || p.contractTenant || p.jointAgency)) ? `
+          ${(p.status === 'IN_PROGRESS' && (p.preContractDate || p.mainContractDate || p.balanceDate || p.contractEndDate || p.contractLandlord || p.contractTenant || p.jointAgency)) ? `
             <div class="mt-2 p-2.5 rounded-lg bg-indigo-50/80 border border-indigo-200 text-[11px] text-indigo-950 space-y-1">
               <div class="font-bold">계약진행중 일정 및 당사자</div>
               <div>가계약일: ${p.preContractDate || '-'} / 본계약일: ${p.mainContractDate || '-'}</div>
+              <div>잔금일: ${p.balanceDate || '-'} / 계약종료일: ${p.contractEndDate || '-'}</div>
               ${p.contractLandlord ? `<div>계약 임대인: ${linkifyPhones(p.contractLandlord)}</div>` : ''}
               ${p.contractTenant ? `<div>계약 임차인: ${linkifyPhones(p.contractTenant)}</div>` : ''}
               ${p.jointAgency ? `<div>공동중개 부동산: ${linkifyPhones(p.jointAgency)}</div>` : ''}
@@ -1636,6 +1634,7 @@
         openEditModal(p.id);
       };
 
+      try { history.pushState({ gnRealtorView: 'detail', ts: Date.now() }, '', location.href); } catch (_) {}
       const modal = document.getElementById('detailModal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
@@ -1997,6 +1996,7 @@
         document.getElementById(`icon_${id}`)?.classList.remove('-rotate-90');
       });
 
+      try { history.pushState({ gnRealtorView: 'register', ts: Date.now() }, '', location.href); } catch (_) {}
       const modal = document.getElementById('registerModal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
@@ -2020,6 +2020,8 @@
       document.getElementById('regUnitInfo').value = p.unitInfo || '';
       document.getElementById('regPreContractDate').value = p.preContractDate || '';
       document.getElementById('regMainContractDate').value = p.mainContractDate || '';
+      document.getElementById('regBalanceDate').value = p.balanceDate || '';
+      document.getElementById('regContractEndDate').value = p.contractEndDate || '';
       document.getElementById('regContractLandlord').value = autoFormatPhonesInText(p.contractLandlord || '');
       document.getElementById('regContractTenant').value = autoFormatPhonesInText(p.contractTenant || '');
       document.getElementById('regJointAgency').value = autoFormatPhonesInText(p.jointAgency || '');
@@ -2093,6 +2095,8 @@
         status: document.getElementById('regStatus').value,
         preContractDate: document.getElementById('regPreContractDate').value,
         mainContractDate: document.getElementById('regMainContractDate').value,
+        balanceDate: document.getElementById('regBalanceDate').value,
+        contractEndDate: document.getElementById('regContractEndDate').value,
         contractLandlord: autoFormatPhonesInText(document.getElementById('regContractLandlord').value.trim()),
         contractTenant: autoFormatPhonesInText(document.getElementById('regContractTenant').value.trim()),
         jointAgency: autoFormatPhonesInText(document.getElementById('regJointAgency').value.trim()),
@@ -2232,13 +2236,51 @@
     };
 
     window.exportExcel = function() {
-      const ws = XLSX.utils.json_to_sheet(state.properties.map(({ photos, ...rest }) => ({
-        ...rest,
-        landlordContacts: (rest.landlordContacts || []).filter(Boolean).join(' / '),
-        tenantContacts: (rest.tenantContacts || []).filter(Boolean).join(' / '),
-        agencyContacts: (rest.agencyContacts || []).filter(Boolean).join(' / '),
-        options: (rest.options || []).join(', ')
-      })));
+      const statusKorean = {
+        ACTIVE: '1.매물물건',
+        IN_PROGRESS: '2.계약진행중',
+        SOLD: '3.계약완료'
+      };
+      const rows = state.properties.map(p => {
+        const isCust = (p.recordType || 'PROPERTY') === 'CUSTOMER';
+        return {
+          '구분': isCust ? '손님' : '매물',
+          '진행상태': statusKorean[p.status] || p.status || '1.매물물건',
+          '매물종류': p.category || '',
+          '거래유형': p.tradeType || '',
+          '법정동': p.dong || '',
+          '단지명/건물명': p.complexName || '',
+          '상세주소/동·호수': p.unitInfo || '',
+          '보증금/매매/전세가': p.depositText || '',
+          '월세': p.monthlyText || '',
+          '관리비': p.mgmtFee || '',
+          '융자금': p.loan || '',
+          '입주가능일': p.moveIn || '',
+          '주차가능': p.parking || '',
+          '전용면적': p.exclusiveArea || '',
+          '공급면적': p.supplyArea || '',
+          '방수': p.rooms || '',
+          '욕실수': p.bathrooms || '',
+          '해당층': p.floor || '',
+          '총층수': p.totalFloors || '',
+          '방향': p.direction || '',
+          '복도구조': p.hallway || '',
+          '임대인/손님 연락처': (p.landlordContacts || []).filter(Boolean).join(' / '),
+          '임차인/임대인 연락처': (p.tenantContacts || []).filter(Boolean).join(' / '),
+          '부동산 연락처': (p.agencyContacts || []).filter(Boolean).join(' / '),
+          '옵션사항': [...(p.options || []), p.customOption].filter(Boolean).join(', '),
+          '비공개관리메모': p.memo || '',
+          '가계약일': p.preContractDate || '',
+          '본계약일': p.mainContractDate || '',
+          '잔금일': p.balanceDate || '',
+          '계약종료일': p.contractEndDate || '',
+          '계약임대인': p.contractLandlord || '',
+          '계약임차인': p.contractTenant || '',
+          '공동중개부동산': p.jointAgency || '',
+          '최초등록일': p.createdDate || ''
+        };
+      });
+      const ws = XLSX.utils.json_to_sheet(rows);
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, '매물장부');
       XLSX.writeFile(wb, `강남빌딩케어_매물장부_${new Date().toISOString().slice(0, 10)}.xlsx`);
@@ -2255,34 +2297,42 @@
         if (!Array.isArray(json) || !json.length) return;
         const mapped = json.map((r, i) => ({
           id: r.id || `imp_${Date.now()}_${i}`,
-          category: r.category || r.매물종류 || '아파트',
-          tradeType: r.tradeType || r.거래유형 || '월세',
-          dong: r.dong || r.법정동 || '역삼동',
-          complexName: r.complexName || r.단지명 || '미기재',
-          unitInfo: r.unitInfo || r.상세주소 || '',
-          status: r.status || 'ACTIVE',
-          depositText: String(r.depositText ?? r.금액1 ?? ''),
-          monthlyText: String(r.monthlyText ?? r.월세 ?? ''),
-          mgmtFee: String(r.mgmtFee ?? r.관리비 ?? ''),
-          loan: String(r.loan ?? r.융자금 ?? ''),
-          moveIn: r.moveIn || r.입주가능일 || '즉시입주',
-          parking: r.parking || r.주차가능 || '',
-          createdDate: r.createdDate || new Date().toISOString().slice(0, 10),
-          supplyArea: String(r.supplyArea ?? r.공급면적 ?? ''),
-          exclusiveArea: String(r.exclusiveArea ?? r.전용면적 ?? ''),
-          rooms: String(r.rooms ?? r.방수 ?? ''),
-          bathrooms: String(r.bathrooms ?? r.욕실수 ?? ''),
-          floor: r.floor || r.해당층 || '5층',
-          totalFloors: r.totalFloors || r.총층수 || '15층',
-          direction: r.direction || r.방향 || '남향',
-          hallway: r.hallway || r.복도구조 || '계단식',
-          landlordContacts: [autoFormatPhonesInText(String(r.임대인연락처 || '')), '', ''],
-          tenantContacts: ['', '', ''],
-          agencyContacts: ['', '', ''],
-          options: [],
+          recordType: (r['구분'] === '손님') ? 'CUSTOMER' : 'PROPERTY',
+          category: r.category || r['매물종류'] || '아파트',
+          tradeType: r.tradeType || r['거래유형'] || '월세',
+          dong: r.dong || r['법정동'] || '역삼동',
+          complexName: r.complexName || r['단지명/건물명'] || r['단지명'] || '미기재',
+          unitInfo: r.unitInfo || r['상세주소/동·호수'] || r['상세주소'] || '',
+          status: r.status || (r['진행상태'] === '2.계약진행중' ? 'IN_PROGRESS' : r['진행상태'] === '3.계약완료' ? 'SOLD' : 'ACTIVE'),
+          depositText: String(r.depositText ?? r['보증금/매매/전세가'] ?? r['금액1'] ?? ''),
+          monthlyText: String(r.monthlyText ?? r['월세'] ?? ''),
+          mgmtFee: String(r.mgmtFee ?? r['관리비'] ?? ''),
+          loan: String(r.loan ?? r['융자금'] ?? ''),
+          moveIn: r.moveIn || r['입주가능일'] || '즉시입주',
+          parking: r.parking || r['주차가능'] || '',
+          createdDate: r.createdDate || r['최초등록일'] || new Date().toISOString().slice(0, 10),
+          supplyArea: String(r.supplyArea ?? r['공급면적'] ?? ''),
+          exclusiveArea: String(r.exclusiveArea ?? r['전용면적'] ?? ''),
+          rooms: String(r.rooms ?? r['방수'] ?? ''),
+          bathrooms: String(r.bathrooms ?? r['욕실수'] ?? ''),
+          floor: r.floor || r['해당층'] || '5층',
+          totalFloors: r.totalFloors || r['총층수'] || '15층',
+          direction: r.direction || r['방향'] || '남향',
+          hallway: r.hallway || r['복도구조'] || '계단식',
+          landlordContacts: [autoFormatPhonesInText(String(r['임대인/손님 연락처'] || r['임대인연락처'] || '')), '', ''],
+          tenantContacts: [autoFormatPhonesInText(String(r['임차인/임대인 연락처'] || '')), '', ''],
+          agencyContacts: [autoFormatPhonesInText(String(r['부동산 연락처'] || '')), '', ''],
+          options: r['옵션사항'] ? String(r['옵션사항']).split(',').map(s => s.trim()).filter(Boolean) : [],
           customOption: '',
           photos: [],
-          memo: autoFormatPhonesInText(String(r.memo || r.메모 || '')),
+          memo: autoFormatPhonesInText(String(r.memo || r['비공개관리메모'] || r['메모'] || '')),
+          preContractDate: r['가계약일'] || '',
+          mainContractDate: r['본계약일'] || '',
+          balanceDate: r['잔금일'] || '',
+          contractEndDate: r['계약종료일'] || '',
+          contractLandlord: autoFormatPhonesInText(String(r['계약임대인'] || '')),
+          contractTenant: autoFormatPhonesInText(String(r['계약임차인'] || '')),
+          jointAgency: autoFormatPhonesInText(String(r['공동중개부동산'] || '')),
           x: 20 + ((i * 15) % 65),
           y: 22 + ((i * 19) % 58)
         }));
