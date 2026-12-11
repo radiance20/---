@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>강남부동산닷컴 | 전용 매물 관리 시스템 v2.2</title>
+  <title>강남부동산닷컴 | 전용 매물 관리 시스템 v2.3 (실시간 동기화)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
@@ -32,7 +32,7 @@
           강
         </div>
         <h1 class="text-xl font-bold text-slate-900">강남부동산닷컴</h1>
-        <p class="text-xs text-slate-500 mt-1">관계자 전용 중개 매물 장부 · PC/모바일 겸용</p>
+        <p class="text-xs text-slate-500 mt-1">관계자 전용 중개 매물 장부 · PC/모바일 실시간 연동</p>
       </div>
 
       <form onsubmit="handleLogin(event)" class="space-y-4">
@@ -89,8 +89,14 @@
           강
         </div>
         <div>
-          <h1 class="text-sm sm:text-lg font-bold tracking-tight text-slate-900">강남부동산닷컴</h1>
-          <p class="hidden sm:block text-[11px] text-slate-500">중개 실무 전용 매물 장부 시스템</p>
+          <div class="flex items-center gap-1.5">
+            <h1 class="text-sm sm:text-lg font-bold tracking-tight text-slate-900">강남부동산닷컴</h1>
+            <span id="syncBadge" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">
+              <span id="syncDot" class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+              <span id="syncText">연결중</span>
+            </span>
+          </div>
+          <p class="hidden sm:block text-[11px] text-slate-500">PC · 모바일 실시간 클라우드 연동 매물 장부</p>
         </div>
       </div>
 
@@ -297,7 +303,7 @@
     </nav>
   </div>
 
-  <!-- 3. 신규 매물 등록 / 수정 모달 (아코디언 1줄 접기/펴기 지원) -->
+  <!-- 3. 신규 매물 등록 / 수정 모달 -->
   <div id="registerModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs hidden items-end sm:items-center justify-center z-50 sm:p-4">
     <div class="bg-white rounded-t-2xl sm:rounded-2xl shadow-2xl w-full max-w-2xl overflow-hidden">
       <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between bg-slate-50">
@@ -576,12 +582,29 @@
     </div>
   </div>
 
-  <script>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+    import { getDatabase, ref, onValue, set, get } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAHXGF SdN6Pp3V6eBv-xQY0zTU5zVAKbUk".replace(/\s+/g, ""),
+      authDomain: "gangnam-realty.firebaseapp.com",
+      databaseURL: "https://gangnam-realty-default-rtdb.firebaseio.com",
+      projectId: "gangnam-realty",
+      storageBucket: "gangnam-realty.firebasestorage.app",
+      messagingSenderId: "447550943430",
+      appId: "1:447550943430:web:03b8a184409dac527767c7",
+      measurementId: "G-2Q0GY7KE4T"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
     const STORAGE_KEYS = {
-      AUTH: 'gn_realtor_auth_v22',
-      PW: 'gn_realtor_pw_v22',
-      PROPS: 'gn_realtor_props_v22',
-      CUSTS: 'gn_realtor_custs_v22'
+      AUTH: 'gn_realtor_auth_v23',
+      PW: 'gn_realtor_pw_v23',
+      PROPS: 'gn_realtor_props_v23',
+      CUSTS: 'gn_realtor_custs_v23'
     };
 
     const GU_BY_DONG = {
@@ -595,6 +618,47 @@
       오금동: '송파구', 거여동: '송파구', 마천동: '송파구'
     };
 
+    const DEFAULT_PROPERTIES = [
+      {
+        id: 'p_1',
+        category: '아파트',
+        tradeType: '전세',
+        dong: '대치동',
+        complexName: '래미안대치팰리스',
+        unitInfo: '104동 1202호',
+        deposit: 165000,
+        monthly: 0,
+        salePrice: 0,
+        area: '84㎡ (34평)',
+        status: 'ACTIVE',
+        moveIn: '즉시입주',
+        ownerName: '이OO',
+        ownerPhone: '010-2345-6789',
+        options: '시스템에어컨, 남동향, 주차2대',
+        memo: '학군 문의 많음, 집주인 협의 가능',
+        x: 52, y: 42
+      },
+      {
+        id: 'p_2',
+        category: '사무실',
+        tradeType: '월세',
+        dong: '역삼동',
+        complexName: '테헤란로타워',
+        unitInfo: '9층 901호',
+        deposit: 5000,
+        monthly: 420,
+        salePrice: 0,
+        area: '148㎡ (45평)',
+        status: 'IN_PROGRESS',
+        moveIn: '다음달 중순',
+        ownerName: '최OO',
+        ownerPhone: '010-8765-4321',
+        options: '룸3개, 탕비실, 냉난방기 완비',
+        memo: '가계약 협의 중',
+        x: 38, y: 35
+      }
+    ];
+
     let state = {
       search: '',
       type: 'ALL',
@@ -603,73 +667,107 @@
       dong: 'ALL',
       selectedId: null,
       properties: [],
-      customers: []
+      customers: [],
+      cloudReady: false
     };
+
+    function setSyncStatus(status, label) {
+      const badge = document.getElementById('syncBadge');
+      const dot = document.getElementById('syncDot');
+      const text = document.getElementById('syncText');
+      if (!badge || !dot || !text) return;
+      text.textContent = label;
+      if (status === 'ok') {
+        badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800';
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-500';
+      } else if (status === 'err') {
+        badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800';
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-rose-500';
+      } else {
+        badge.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800';
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse';
+      }
+    }
 
     function getPassword() {
       return localStorage.getItem(STORAGE_KEYS.PW) || '1234';
     }
 
-    function loadData() {
-      const savedProps = localStorage.getItem(STORAGE_KEYS.PROPS);
-      if (savedProps) {
-        try { state.properties = JSON.parse(savedProps); } catch (_) { state.properties = []; }
-      } else {
-        state.properties = [
-          {
-            id: 'p_1',
-            category: '아파트',
-            tradeType: '전세',
-            dong: '대치동',
-            complexName: '래미안대치팰리스',
-            unitInfo: '104동 1202호',
-            deposit: 165000,
-            monthly: 0,
-            salePrice: 0,
-            area: '84㎡ (34평)',
-            status: 'ACTIVE',
-            moveIn: '즉시입주',
-            ownerName: '이OO',
-            ownerPhone: '010-2345-6789',
-            options: '시스템에어컨, 남동향, 주차2대',
-            memo: '학군 문의 많음, 집주인 협의 가능',
-            x: 52, y: 42
-          },
-          {
-            id: 'p_2',
-            category: '사무실',
-            tradeType: '월세',
-            dong: '역삼동',
-            complexName: '테헤란로타워',
-            unitInfo: '9층 901호',
-            deposit: 5000,
-            monthly: 420,
-            salePrice: 0,
-            area: '148㎡ (45평)',
-            status: 'IN_PROGRESS',
-            moveIn: '다음달 중순',
-            ownerName: '최OO',
-            ownerPhone: '010-8765-4321',
-            options: '룸3개, 탕비실, 냉난방기 완비',
-            memo: '가계약 협의 중',
-            x: 38, y: 35
+    function loadLocalFallback() {
+      try {
+        const sp = localStorage.getItem(STORAGE_KEYS.PROPS);
+        state.properties = sp ? JSON.parse(sp) : [...DEFAULT_PROPERTIES];
+      } catch (_) {
+        state.properties = [...DEFAULT_PROPERTIES];
+      }
+      try {
+        const sc = localStorage.getItem(STORAGE_KEYS.CUSTS);
+        state.customers = sc ? JSON.parse(sc) : [];
+      } catch (_) {
+        state.customers = [];
+      }
+    }
+
+    function initRealtimeSync() {
+      setSyncStatus('wait', '동기화연결중');
+      const propsRef = ref(db, 'gangnam_realty/properties');
+      const custsRef = ref(db, 'gangnam_realty/customers');
+
+      onValue(propsRef, (snapshot) => {
+        const val = snapshot.val();
+        if (val === null) {
+          if (!state.cloudReady) {
+            state.cloudReady = true;
+            set(propsRef, state.properties).catch(() => {});
+          } else {
+            state.properties = [];
           }
-        ];
-        saveProperties();
-      }
+        } else {
+          state.cloudReady = true;
+          state.properties = Array.isArray(val) ? val.filter(Boolean) : Object.values(val);
+        }
+        localStorage.setItem(STORAGE_KEYS.PROPS, JSON.stringify(state.properties));
+        setSyncStatus('ok', '실시간동기화');
+        renderProperties();
+      }, (err) => {
+        console.error(err);
+        setSyncStatus('err', '오프라인(로컬)');
+      });
 
-      const savedCusts = localStorage.getItem(STORAGE_KEYS.CUSTS);
-      if (savedCusts) {
-        try { state.customers = JSON.parse(savedCusts); } catch (_) { state.customers = []; }
-      }
+      onValue(custsRef, (snapshot) => {
+        const val = snapshot.val();
+        if (val === null) {
+          state.customers = [];
+        } else {
+          state.customers = Array.isArray(val) ? val.filter(Boolean) : Object.values(val);
+        }
+        localStorage.setItem(STORAGE_KEYS.CUSTS, JSON.stringify(state.customers));
+        const modal = document.getElementById('customerModal');
+        if (modal && !modal.classList.contains('hidden')) {
+          renderCustomers();
+        }
+      });
     }
 
-    function saveProperties() {
+    async function saveProperties() {
       localStorage.setItem(STORAGE_KEYS.PROPS, JSON.stringify(state.properties));
+      setSyncStatus('wait', '저장중...');
+      try {
+        await set(ref(db, 'gangnam_realty/properties'), state.properties);
+        setSyncStatus('ok', '실시간동기화');
+      } catch (e) {
+        console.error(e);
+        setSyncStatus('err', '동기화오류');
+      }
     }
 
-    function saveCustomers() {
+    async function saveCustomers() {
       localStorage.setItem(STORAGE_KEYS.CUSTS, JSON.stringify(state.customers));
+      try {
+        await set(ref(db, 'gangnam_realty/customers'), state.customers);
+      } catch (e) {
+        console.error(e);
+      }
     }
 
     function initAuth() {
@@ -678,8 +776,9 @@
         document.getElementById('loginScreen').classList.add('hidden');
         document.getElementById('mainApp').classList.remove('hidden');
         document.getElementById('mainApp').classList.add('flex');
-        loadData();
+        loadLocalFallback();
         renderProperties();
+        initRealtimeSync();
       } else {
         document.getElementById('loginScreen').classList.remove('hidden');
         document.getElementById('mainApp').classList.add('hidden');
@@ -687,7 +786,7 @@
       lucide.createIcons();
     }
 
-    function handleLogin(e) {
+    window.handleLogin = function(e) {
       e.preventDefault();
       const id = document.getElementById('loginIdInput').value.trim();
       const pw = document.getElementById('loginPwInput').value;
@@ -699,23 +798,23 @@
       } else {
         err.classList.remove('hidden');
       }
-    }
+    };
 
-    function handleLogout() {
+    window.handleLogout = function() {
       localStorage.removeItem(STORAGE_KEYS.AUTH);
       location.reload();
-    }
+    };
 
-    function syncSearchAndRender(val) {
+    window.syncSearchAndRender = function(val) {
       state.search = val;
       const d = document.getElementById('searchInput');
       const m = document.getElementById('mobileSearchInput');
       if (d && d.value !== val) d.value = val;
       if (m && m.value !== val) m.value = val;
       renderProperties();
-    }
+    };
 
-    function syncFilterAndRender(kind, val) {
+    window.syncFilterAndRender = function(kind, val) {
       if (kind === 'type') {
         state.type = val;
         const d = document.getElementById('typeFilter');
@@ -730,9 +829,9 @@
         if (m) m.value = val;
       }
       renderProperties();
-    }
+    };
 
-    function setStatusFilter(status) {
+    window.setStatusFilter = function(status) {
       state.status = status;
       document.querySelectorAll('.status-tab-btn').forEach(btn => {
         const active = btn.dataset.statusTab === status;
@@ -741,9 +840,9 @@
           : 'status-tab-btn py-1.5 px-1 rounded-lg font-semibold text-slate-700 hover:bg-white/70 transition';
       });
       renderProperties();
-    }
+    };
 
-    function filterByDong(dong) {
+    window.filterByDong = function(dong) {
       state.dong = dong;
       document.querySelectorAll('.dong-chip').forEach(chip => {
         const isSelected = chip.dataset.dong === dong;
@@ -751,7 +850,7 @@
         chip.classList.toggle('ring-amber-400', isSelected);
       });
       renderProperties();
-    }
+    };
 
     function formatPrice(p) {
       if (p.tradeType === '매매') return `매매 ${(Number(p.salePrice) || 0).toLocaleString()}만`;
@@ -790,7 +889,7 @@
       });
     }
 
-    function renderProperties() {
+    window.renderProperties = function() {
       const all = state.properties;
       document.getElementById('cnt_ALL').textContent = all.length;
       document.getElementById('cnt_ACTIVE').textContent = all.filter(x => x.status === 'ACTIVE').length;
@@ -835,7 +934,7 @@
 
       renderMapMarkers(list);
       lucide.createIcons();
-    }
+    };
 
     function renderMapMarkers(list) {
       const layer = document.getElementById('mapMarkersLayer');
@@ -852,12 +951,12 @@
       }).join('');
     }
 
-    function selectProperty(id) {
+    window.selectProperty = function(id) {
       state.selectedId = id;
       renderProperties();
-    }
+    };
 
-    function switchMobileTab(tab) {
+    window.switchMobileTab = function(tab) {
       const listPanel = document.getElementById('listPanel');
       const mapPanel = document.getElementById('mapPanel');
       const tabList = document.getElementById('tabListBtn');
@@ -873,17 +972,17 @@
         tabList.className = 'flex flex-col items-center justify-center gap-0.5 text-amber-800 font-bold text-xs bg-amber-50/40';
         tabMap.className = 'flex flex-col items-center justify-center gap-0.5 text-slate-500 font-medium text-xs';
       }
-    }
+    };
 
-    function toggleSection(secId) {
+    window.toggleSection = function(secId) {
       const body = document.getElementById(`body_${secId}`);
       const icon = document.getElementById(`icon_${secId}`);
       if (!body) return;
       body.classList.toggle('hidden');
       if (icon) icon.classList.toggle('-rotate-90');
-    }
+    };
 
-    function autoCollapseOnInput(el, secId) {
+    window.autoCollapseOnInput = function(el, secId) {
       if (el.value.trim()) {
         const body = document.getElementById(`body_${secId}`);
         if (body && !body.classList.contains('hidden')) {
@@ -891,9 +990,9 @@
         }
       }
       updateSectionSummaries();
-    }
+    };
 
-    function toggleAllSections() {
+    window.toggleAllSections = function() {
       const bodies = ['sec1', 'sec2', 'sec3', 'sec4'].map(id => document.getElementById(`body_${id}`));
       const anyOpen = bodies.some(b => b && !b.classList.contains('hidden'));
       ['sec1', 'sec2', 'sec3', 'sec4'].forEach(id => {
@@ -909,9 +1008,9 @@
         }
       });
       updateSectionSummaries();
-    }
+    };
 
-    function updateSectionSummaries() {
+    window.updateSectionSummaries = function() {
       const dong = document.getElementById('regDong')?.value || '';
       const name = document.getElementById('regComplexName')?.value || '';
       const unit = document.getElementById('regUnitInfo')?.value || '';
@@ -930,9 +1029,9 @@
 
       const opt = document.getElementById('regOptions')?.value || '';
       document.getElementById('sum_sec4').textContent = opt;
-    }
+    };
 
-    function handleTradeTypeChange() {
+    window.handleTradeTypeChange = function() {
       const trade = document.getElementById('regTradeType').value;
       const depField = document.getElementById('depositField');
       const monField = document.getElementById('monthlyField');
@@ -951,9 +1050,9 @@
         saleField.classList.add('hidden');
       }
       updateSectionSummaries();
-    }
+    };
 
-    function openRegisterModal() {
+    window.openRegisterModal = function() {
       document.getElementById('editPropertyId').value = '';
       document.getElementById('modalFormTitle').innerHTML = '<i data-lucide="building-2" class="w-4 h-4 text-amber-800"></i> 신규 매물 등록';
       document.getElementById('registerForm').reset();
@@ -966,9 +1065,9 @@
       modal.classList.remove('hidden');
       modal.classList.add('flex');
       lucide.createIcons();
-    }
+    };
 
-    function openEditModal(id) {
+    window.openEditModal = function(id) {
       const p = state.properties.find(x => x.id === id);
       if (!p) return;
       openRegisterModal();
@@ -990,15 +1089,15 @@
       document.getElementById('regOptions').value = p.options || '';
       document.getElementById('regMemo').value = p.memo || '';
       handleTradeTypeChange();
-    }
+    };
 
-    function closeRegisterModal() {
+    window.closeRegisterModal = function() {
       const modal = document.getElementById('registerModal');
       modal.classList.add('hidden');
       modal.classList.remove('flex');
-    }
+    };
 
-    function handleRegisterSubmit(e) {
+    window.handleRegisterSubmit = async function(e) {
       e.preventDefault();
       const editId = document.getElementById('editPropertyId').value;
       const existing = state.properties.find(x => x.id === editId);
@@ -1028,34 +1127,34 @@
       } else {
         state.properties.unshift(item);
       }
-      saveProperties();
       closeRegisterModal();
       renderProperties();
-    }
+      await saveProperties();
+    };
 
-    function deleteProperty(id) {
+    window.deleteProperty = async function(id) {
       if (!confirm('이 매물을 삭제하시겠습니까?')) return;
       state.properties = state.properties.filter(x => x.id !== id);
       if (state.selectedId === id) state.selectedId = null;
-      saveProperties();
       renderProperties();
-    }
+      await saveProperties();
+    };
 
-    function openCustomerModal() {
+    window.openCustomerModal = function() {
       renderCustomers();
       const m = document.getElementById('customerModal');
       m.classList.remove('hidden');
       m.classList.add('flex');
       lucide.createIcons();
-    }
+    };
 
-    function closeCustomerModal() {
+    window.closeCustomerModal = function() {
       const m = document.getElementById('customerModal');
       m.classList.add('hidden');
       m.classList.remove('flex');
-    }
+    };
 
-    function addCustomerNote(e) {
+    window.addCustomerNote = async function(e) {
       e.preventDefault();
       state.customers.unshift({
         id: `c_${Date.now()}`,
@@ -1064,16 +1163,16 @@
         need: document.getElementById('custNeed').value.trim(),
         createdAt: new Date().toLocaleDateString('ko-KR')
       });
-      saveCustomers();
       e.target.reset();
       renderCustomers();
-    }
+      await saveCustomers();
+    };
 
-    function deleteCustomer(id) {
+    window.deleteCustomer = async function(id) {
       state.customers = state.customers.filter(c => c.id !== id);
-      saveCustomers();
       renderCustomers();
-    }
+      await saveCustomers();
+    };
 
     function renderCustomers() {
       const el = document.getElementById('customerList');
@@ -1092,20 +1191,20 @@
       `).join('');
     }
 
-    function openPwChangeModal() {
+    window.openPwChangeModal = function() {
       const m = document.getElementById('pwChangeModal');
       m.classList.remove('hidden');
       m.classList.add('flex');
       lucide.createIcons();
-    }
+    };
 
-    function closePwChangeModal() {
+    window.closePwChangeModal = function() {
       const m = document.getElementById('pwChangeModal');
       m.classList.add('hidden');
       m.classList.remove('flex');
-    }
+    };
 
-    function handlePwChange(e) {
+    window.handlePwChange = function(e) {
       e.preventDefault();
       const cur = document.getElementById('currentPwInput').value;
       const next = document.getElementById('newPwInput').value;
@@ -1117,9 +1216,9 @@
       alert('비밀번호가 변경되었습니다.');
       e.target.reset();
       closePwChangeModal();
-    }
+    };
 
-    function downloadExcelTemplate() {
+    window.downloadExcelTemplate = function() {
       const rows = [{
         매물종류: '아파트', 거래유형: '전세', 법정동: '역삼동', 단지명: '역삼래미안',
         동호수층: '101동 802호', 보증금만원: 95000, 월세만원: 0, 매매가만원: 0,
@@ -1130,20 +1229,20 @@
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, '매물양식');
       XLSX.writeFile(wb, '강남부동산_매물양식.xlsx');
-    }
+    };
 
-    function exportExcel() {
+    window.exportExcel = function() {
       const ws = XLSX.utils.json_to_sheet(state.properties);
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, '매물장부');
       XLSX.writeFile(wb, `강남부동산_매물장부_${new Date().toISOString().slice(0, 10)}.xlsx`);
-    }
+    };
 
-    function importExcel(e) {
+    window.importExcel = function(e) {
       const file = e.target.files?.[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = evt => {
+      reader.onload = async evt => {
         const data = new Uint8Array(evt.target.result);
         const wb = XLSX.read(data, { type: 'array' });
         const first = wb.Sheets[wb.SheetNames[0]];
@@ -1170,35 +1269,35 @@
           y: 22 + ((i * 19) % 58)
         }));
         state.properties = [...mapped, ...state.properties];
-        saveProperties();
         renderProperties();
+        await saveProperties();
         e.target.value = '';
       };
       reader.readAsArrayBuffer(file);
-    }
+    };
 
-    function exportData() {
+    window.exportData = function() {
       const blob = new Blob([JSON.stringify({ properties: state.properties, customers: state.customers }, null, 2)], { type: 'application/json' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
       a.download = `강남부동산_백업_${new Date().toISOString().slice(0, 10)}.json`;
       a.click();
-    }
+    };
 
-    function importData(e) {
+    window.importData = function(e) {
       const file = e.target.files?.[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = evt => {
+      reader.onload = async evt => {
         try {
           const parsed = JSON.parse(evt.target.result);
           if (Array.isArray(parsed.properties)) {
             state.properties = parsed.properties;
-            saveProperties();
+            await saveProperties();
           }
           if (Array.isArray(parsed.customers)) {
             state.customers = parsed.customers;
-            saveCustomers();
+            await saveCustomers();
           }
           renderProperties();
         } catch (_) {
@@ -1207,9 +1306,9 @@
         e.target.value = '';
       };
       reader.readAsText(file);
-    }
+    };
 
-    window.addEventListener('DOMContentLoaded', initAuth);
+    initAuth();
   </script>
 </body>
 </html>
