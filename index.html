@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>강남부동산닷컴 | 전용 매물 관리 시스템 v2.3 (실시간 동기화)</title>
+  <title>강남부동산닷컴 | 전용 매물 관리 시스템 v2.5</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
@@ -40,14 +40,8 @@
           <label class="block text-xs font-semibold text-slate-700 mb-1.5">관리자 아이디</label>
           <div class="relative">
             <i data-lucide="user" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3"></i>
-            <input
-              type="text"
-              id="loginIdInput"
-              required
-              autocomplete="off"
-              placeholder="아이디 입력 (기본: admin)"
-              class="w-full pl-10 pr-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-800/30 focus:border-amber-800"
-            />
+            <input type="text" id="loginIdInput" required autocomplete="off" placeholder="아이디 입력 (기본: admin)"
+              class="w-full pl-10 pr-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-800/30 focus:border-amber-800" />
           </div>
         </div>
 
@@ -55,13 +49,8 @@
           <label class="block text-xs font-semibold text-slate-700 mb-1.5">비밀번호</label>
           <div class="relative">
             <i data-lucide="lock" class="w-4 h-4 text-slate-400 absolute left-3.5 top-3"></i>
-            <input
-              type="password"
-              id="loginPwInput"
-              required
-              placeholder="비밀번호 입력 (기본: 1234)"
-              class="w-full pl-10 pr-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-800/30 focus:border-amber-800"
-            />
+            <input type="password" id="loginPwInput" required placeholder="비밀번호 입력 (기본: 1234)"
+              class="w-full pl-10 pr-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-800/30 focus:border-amber-800" />
           </div>
         </div>
 
@@ -80,9 +69,8 @@
     </div>
   </div>
 
-  <!-- 2. 메인 홈페이지 화면 -->
+  <!-- 2. 메인 앱 화면 -->
   <div id="mainApp" class="hidden h-screen flex-col bg-slate-50 overflow-hidden">
-    <!-- 상단 헤더 -->
     <header class="bg-white border-b border-slate-200 px-3 sm:px-5 py-2.5 flex items-center justify-between shrink-0 z-20">
       <div class="flex items-center gap-2">
         <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-amber-800 text-white flex items-center justify-center font-bold text-base sm:text-lg shadow-sm">
@@ -100,17 +88,12 @@
         </div>
       </div>
 
-      <!-- PC 검색/필터 -->
       <div class="hidden lg:flex items-center gap-2 bg-slate-100 p-1.5 rounded-xl border border-slate-200">
         <div class="relative">
           <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5"></i>
-          <input
-            type="text"
-            id="searchInput"
-            placeholder="단지명, 동, 전화번호, 옵션, 메모 검색..."
+          <input type="text" id="searchInput" placeholder="단지명, 동, 전화번호, 옵션, 메모 검색..."
             class="pl-9 pr-3 py-1.5 bg-white rounded-lg text-sm w-72 focus:outline-none focus:ring-2 focus:ring-amber-700/30"
-            oninput="syncSearchAndRender(this.value)"
-          />
+            oninput="syncSearchAndRender(this.value)" />
         </div>
         <select id="typeFilter" onchange="syncFilterAndRender('type', this.value)" class="bg-white text-sm px-3 py-1.5 rounded-lg border-none focus:outline-none cursor-pointer font-medium text-slate-700">
           <option value="ALL">거래유형 전체</option>
@@ -129,7 +112,6 @@
         </select>
       </div>
 
-      <!-- 우측 액션 버튼 -->
       <div class="flex items-center gap-1 sm:gap-2 shrink-0">
         <button onclick="openPwChangeModal()" title="비밀번호 변경" class="hidden sm:flex items-center gap-1 px-2.5 py-2 text-xs font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition">
           <i data-lucide="key-round" class="w-3.5 h-3.5"></i> <span>비번변경</span>
@@ -163,17 +145,13 @@
       </div>
     </header>
 
-    <!-- 모바일 전용 검색/필터 바 -->
+    <!-- 모바일 검색/필터 -->
     <div class="lg:hidden bg-white border-b border-slate-200 px-3 py-2 flex items-center gap-1.5 shrink-0">
       <div class="relative flex-1">
         <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5"></i>
-        <input
-          type="text"
-          id="mobileSearchInput"
-          placeholder="단지명, 동, 연락처 검색..."
+        <input type="text" id="mobileSearchInput" placeholder="단지명, 동, 연락처 검색..."
           class="w-full pl-8 pr-2.5 py-1.5 bg-slate-100 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-amber-700/30"
-          oninput="syncSearchAndRender(this.value)"
-        />
+          oninput="syncSearchAndRender(this.value)" />
       </div>
       <select id="mobileTypeFilter" onchange="syncFilterAndRender('type', this.value)" class="bg-slate-100 text-xs px-2 py-1.5 rounded-lg font-medium text-slate-700">
         <option value="ALL">유형</option>
@@ -192,21 +170,26 @@
       </select>
     </div>
 
-    <!-- 메인 콘텐츠 영역 -->
     <main class="flex-1 flex overflow-hidden relative pb-14 md:pb-0">
-      <!-- 매물 목록 패널 -->
       <aside id="listPanel" class="w-full md:w-[460px] bg-white border-r border-slate-200 flex flex-col shrink-0 z-10">
         <div class="px-3.5 py-2.5 border-b border-slate-200/80 bg-slate-50/90 space-y-2">
-          <div class="flex items-center justify-between">
-            <div class="text-xs sm:text-sm font-medium text-slate-600">
-              보유 매물 <span id="propertyCount" class="text-amber-800 font-bold">0</span>건
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 text-xs sm:text-sm font-medium text-slate-600">
+              <div class="inline-flex items-center gap-1 bg-slate-200/80 p-0.5 rounded-lg">
+                <button type="button" id="modePropBtn" onclick="setListRecordMode('PROPERTY')" class="px-2.5 py-1 rounded-md text-[11px] font-bold bg-amber-800 text-white shadow-2xs transition">
+                  전체매물 <span id="propModeCount" class="text-[10px] opacity-90">0</span>
+                </button>
+                <button type="button" id="modeCustBtn" onclick="setListRecordMode('CUSTOMER')" class="px-2.5 py-1 rounded-md text-[11px] font-semibold text-slate-700 hover:bg-white/70 transition">
+                  손님장부보기 <span id="custModeCount" class="text-[10px] text-amber-900 font-bold">0</span>
+                </button>
+              </div>
+              <span class="text-xs text-slate-500 ml-0.5">(<span id="propertyCount" class="text-amber-800 font-bold">0</span>건)</span>
             </div>
-            <label class="flex items-center gap-1.5 text-xs text-slate-500 cursor-pointer">
+            <label class="flex items-center gap-1.5 text-xs text-slate-500 cursor-pointer shrink-0">
               <input type="checkbox" id="hideSoldCheckbox" onchange="renderProperties()" class="rounded text-amber-800 focus:ring-amber-700" />
               계약완료 숨기기
             </label>
           </div>
-          <!-- 진행 상태 3단계 필터 탭 -->
           <div class="grid grid-cols-4 gap-1 bg-slate-200/70 p-1 rounded-xl text-[11px]">
             <button type="button" data-status-tab="ALL" onclick="setStatusFilter('ALL')" class="status-tab-btn py-1.5 px-1 rounded-lg font-bold bg-slate-900 text-white shadow-xs transition">
               전체 <span id="cnt_ALL" class="text-[10px] opacity-80">0</span>
@@ -225,7 +208,6 @@
         <div id="propertyList" class="flex-1 overflow-y-auto p-3.5 sm:p-4 space-y-3"></div>
       </aside>
 
-      <!-- 위치 현황판 패널 -->
       <section id="mapPanel" class="hidden md:block flex-1 relative map-grid-bg overflow-hidden">
         <div class="absolute top-3 left-3 right-3 z-10 flex items-center gap-1.5 overflow-x-auto pb-1">
           <button type="button" data-dong="ALL" onclick="filterByDong('ALL')" class="dong-chip shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold bg-slate-900 text-white shadow-md transition">전체 (강남·서초·송파)</button>
@@ -286,7 +268,6 @@
       </section>
     </main>
 
-    <!-- 모바일 전용 하단 탭 바 -->
     <nav class="md:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 h-14 grid grid-cols-3 z-30">
       <button id="tabListBtn" onclick="switchMobileTab('list')" class="flex flex-col items-center justify-center gap-0.5 text-amber-800 font-bold text-xs bg-amber-50/40">
         <i data-lucide="list" class="w-4 h-4"></i>
@@ -320,22 +301,24 @@
         </button>
       </div>
 
-      <form id="registerForm" onsubmit="handleRegisterSubmit(event)" class="p-4 space-y-2.5 max-h-[85vh] overflow-y-auto text-sm">
+      <form id="registerForm" onsubmit="handleRegisterSubmit(event)" class="p-3.5 sm:p-4 space-y-3 max-h-[85vh] overflow-y-auto text-sm bg-stone-50/60">
         <input type="hidden" id="editPropertyId" value="" />
 
-        <!-- 섹션 1: 기본 정보 및 위치 -->
-        <div class="bg-slate-50 rounded-xl border border-slate-200/80 overflow-hidden">
-          <button type="button" onclick="toggleSection('sec1')" class="w-full px-3.5 py-2 flex items-center justify-between text-left bg-slate-100/70 hover:bg-slate-100 transition">
-            <span class="text-xs font-bold text-amber-900 flex items-center gap-1.5">
-              <i data-lucide="map-pin" class="w-3.5 h-3.5"></i> 1. 기본 정보 및 위치 <span id="sum_sec1" class="font-normal text-slate-500 ml-1"></span>
+        <!-- 1. 기본 정보 및 위치 -->
+        <div class="bg-white rounded-xl border border-slate-200 shadow-2xs overflow-hidden">
+          <button type="button" onclick="toggleSection('sec1')" class="w-full px-3.5 py-2.5 flex items-center justify-between text-left bg-slate-50/80 hover:bg-slate-100/70 transition border-b border-slate-100">
+            <span class="text-xs font-bold text-amber-950 flex items-center gap-1.5">
+              <i data-lucide="target" class="w-3.5 h-3.5 text-amber-800"></i>
+              1. 기본 정보 및 위치
+              <span id="sum_sec1" class="font-semibold text-amber-800 ml-1">[1.매물물건] · 아파트 · 월세 · 역삼동</span>
             </span>
             <i data-lucide="chevron-down" id="icon_sec1" class="w-4 h-4 text-slate-500 transition-transform"></i>
           </button>
-          <div id="body_sec1" class="p-3 space-y-2.5">
+          <div id="body_sec1" class="p-3.5 space-y-3">
             <div class="grid grid-cols-3 gap-2">
               <div>
-                <label class="block text-[11px] font-semibold text-slate-700 mb-0.5">매물 종류 *</label>
-                <select id="regCategory" required onchange="updateSectionSummaries()" class="w-full border border-slate-300 bg-white rounded-lg px-2 py-1.5 text-xs">
+                <label class="block text-[11px] font-bold text-slate-700 mb-1">매물 종류 *</label>
+                <select id="regCategory" required onchange="updateSectionSummaries()" class="w-full border border-slate-300 bg-white rounded-lg px-2 py-2 text-xs font-medium">
                   <option value="아파트">아파트</option>
                   <option value="오피스텔">오피스텔</option>
                   <option value="빌라">빌라</option>
@@ -345,18 +328,18 @@
                 </select>
               </div>
               <div>
-                <label class="block text-[11px] font-semibold text-slate-700 mb-0.5">거래 유형 *</label>
-                <select id="regTradeType" required onchange="handleTradeTypeChange()" class="w-full border border-slate-300 bg-white rounded-lg px-2 py-1.5 text-xs">
+                <label class="block text-[11px] font-bold text-slate-700 mb-1">거래 유형 *</label>
+                <select id="regTradeType" required onchange="handleTradeTypeChange()" class="w-full border border-slate-300 bg-white rounded-lg px-2 py-2 text-xs font-medium">
                   <option value="월세">월세</option>
                   <option value="전세">전세</option>
                   <option value="매매">매매</option>
                 </select>
               </div>
               <div>
-                <label class="block text-[11px] font-semibold text-slate-700 mb-0.5">법정동 *</label>
-                <select id="regDong" required onchange="updateSectionSummaries()" class="w-full border border-slate-300 bg-white rounded-lg px-2 py-1.5 text-xs">
+                <label class="block text-[11px] font-bold text-slate-700 mb-1">법정동 *</label>
+                <select id="regDong" required onchange="updateSectionSummaries()" class="w-full border border-slate-300 bg-white rounded-lg px-2 py-2 text-xs font-medium">
                   <optgroup label="강남구">
-                    <option value="역삼동">역삼동 (강남구)</option>
+                    <option value="역삼동" selected>역삼동 (강남구)</option>
                     <option value="개포동">개포동 (강남구)</option>
                     <option value="청담동">청담동 (강남구)</option>
                     <option value="삼성동">삼성동 (강남구)</option>
@@ -402,125 +385,334 @@
               </div>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <div>
-                <label class="block text-[11px] font-semibold text-slate-700 mb-0.5">단지명 / 건물명 * <span class="text-[10px] font-normal text-amber-800">(입력 후 바깥/다른칸 터치 시 접힘)</span></label>
-                <input
-                  type="text"
-                  id="regComplexName"
-                  required
-                  placeholder="예: 래미안대치팰리스 / 테헤란빌딩"
-                  onblur="autoCollapseOnInput(this, 'sec1')"
-                  onkeydown="if(event.key==='Enter'){event.preventDefault(); this.blur();}"
-                  oninput="updateSectionSummaries()"
-                  class="w-full border border-slate-300 bg-white rounded-lg px-2.5 py-1.5 text-xs"
-                />
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">
+                단지명 / 건물명 * <span class="text-[10px] font-normal text-amber-800">(입력 후 바깥/다른칸 터치 시 접힘)</span>
+              </label>
+              <input type="text" id="regComplexName" required placeholder="예: 래미안대치팰리스 / 테헤란빌딩"
+                onblur="autoCollapseOnInput(this, 'sec1')"
+                onkeydown="if(event.key==='Enter'){event.preventDefault(); this.blur();}"
+                oninput="updateSectionSummaries()"
+                class="w-full border border-slate-300 bg-white rounded-lg px-3 py-2 text-xs" />
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">상세 주소 / 동·호수 *</label>
+              <input type="text" id="regUnitInfo" placeholder="예: 102동 1503호 / 테헤란로 21길 12"
+                oninput="updateSectionSummaries()"
+                class="w-full border border-slate-300 bg-white rounded-lg px-3 py-2 text-xs" />
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1.5">진행 상태 구분 *</label>
+              <input type="hidden" id="regStatus" value="ACTIVE" />
+              <div class="grid grid-cols-3 gap-2">
+                <button type="button" id="statusBtn_ACTIVE" onclick="selectFormStatus('ACTIVE')"
+                  class="py-2 px-2 rounded-xl text-xs font-bold bg-amber-800 text-white border border-amber-900 shadow-2xs transition">
+                  1. 매물 물건
+                </button>
+                <button type="button" id="statusBtn_IN_PROGRESS" onclick="selectFormStatus('IN_PROGRESS')"
+                  class="py-2 px-2 rounded-xl text-xs font-semibold bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 transition">
+                  2. 계약진행중
+                </button>
+                <button type="button" id="statusBtn_SOLD" onclick="selectFormStatus('SOLD')"
+                  class="py-2 px-2 rounded-xl text-xs font-semibold bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 transition">
+                  3. 계약 완료 물건
+                </button>
               </div>
-              <div>
-                <label class="block text-[11px] font-semibold text-slate-700 mb-0.5">동 / 호수 / 층수</label>
-                <input
-                  type="text"
-                  id="regUnitInfo"
-                  placeholder="예: 102동 1403호 / 5층"
-                  oninput="updateSectionSummaries()"
-                  class="w-full border border-slate-300 bg-white rounded-lg px-2.5 py-1.5 text-xs"
-                />
+
+              <!-- 2. 계약진행중 선택 시 노출되는 일정 및 당사자 정보 박스 -->
+              <div id="inProgressDetailsBox" class="hidden mt-3 p-3.5 rounded-xl bg-indigo-50/75 border border-indigo-200/90 space-y-3">
+                <div class="flex items-center gap-1.5 text-xs font-bold text-indigo-950">
+                  <i data-lucide="calendar-check" class="w-3.5 h-3.5 text-indigo-700"></i>
+                  <span>계약진행중 일정 및 당사자 정보</span>
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                  <div>
+                    <label class="block text-[11px] font-bold text-slate-700 mb-1">가계약일</label>
+                    <input type="date" id="regPreContractDate" onchange="updateSectionSummaries()"
+                      class="w-full border border-slate-300 bg-white rounded-lg px-2.5 py-2 text-xs text-slate-800" />
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-bold text-slate-700 mb-1">본계약일</label>
+                    <input type="date" id="regMainContractDate" onchange="updateSectionSummaries()"
+                      class="w-full border border-slate-300 bg-white rounded-lg px-2.5 py-2 text-xs text-slate-800" />
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-700 mb-1">계약 임대인</label>
+                  <input type="text" id="regContractLandlord" placeholder="성함 010-0000-0000"
+                    oninput="formatPhoneInput(this)"
+                    class="w-full border border-slate-300 bg-white rounded-lg px-3 py-2 text-xs" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-700 mb-1">계약 임차인</label>
+                  <input type="text" id="regContractTenant" placeholder="성함 010-0000-0000"
+                    oninput="formatPhoneInput(this)"
+                    class="w-full border border-slate-300 bg-white rounded-lg px-3 py-2 text-xs" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-700 mb-1">공동중개 부동산</label>
+                  <input type="text" id="regJointAgency" placeholder="부동산명 010-0000-0000"
+                    oninput="formatPhoneInput(this)"
+                    class="w-full border border-slate-300 bg-white rounded-lg px-3 py-2 text-xs" />
+                </div>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- 섹션 2: 금액 및 면적/상태 -->
-        <div class="bg-slate-50 rounded-xl border border-slate-200/80 overflow-hidden">
-          <button type="button" onclick="toggleSection('sec2')" class="w-full px-3.5 py-2 flex items-center justify-between text-left bg-slate-100/70 hover:bg-slate-100 transition">
-            <span class="text-xs font-bold text-amber-900 flex items-center gap-1.5">
-              <i data-lucide="banknote" class="w-3.5 h-3.5"></i> 2. 금액 · 면적 · 진행상태 <span id="sum_sec2" class="font-normal text-slate-500 ml-1"></span>
+        <!-- 2. 금액 · 관리비 · 융자 · 입주일 -->
+        <div class="bg-white rounded-xl border border-slate-200 shadow-2xs overflow-hidden">
+          <button type="button" onclick="toggleSection('sec2')" class="w-full px-3.5 py-2.5 flex items-center justify-between text-left bg-slate-50/80 hover:bg-slate-100/70 transition border-b border-slate-100">
+            <span class="text-xs font-bold text-amber-950 flex items-center gap-1.5">
+              <i data-lucide="wallet" class="w-3.5 h-3.5 text-amber-800"></i>
+              2. 금액 · 관리비 · 융자 · 입주일
+              <span id="sum_sec2" class="font-normal text-slate-500 ml-1"></span>
             </span>
             <i data-lucide="chevron-down" id="icon_sec2" class="w-4 h-4 text-slate-500 transition-transform"></i>
           </button>
-          <div id="body_sec2" class="p-3 space-y-2.5">
-            <div class="grid grid-cols-3 gap-2">
-              <div id="depositField">
-                <label id="depositLabel" class="block text-[11px] font-semibold text-slate-700 mb-0.5">보증금 / 전세가 (만원)</label>
-                <input type="number" id="regDeposit" min="0" placeholder="예: 5000" oninput="updateSectionSummaries()" class="w-full border border-slate-300 bg-white rounded-lg px-2 py-1.5 text-xs" />
-              </div>
-              <div id="monthlyField">
-                <label class="block text-[11px] font-semibold text-slate-700 mb-0.5">월세 (만원)</label>
-                <input type="number" id="regMonthly" min="0" placeholder="예: 250" oninput="updateSectionSummaries()" class="w-full border border-slate-300 bg-white rounded-lg px-2 py-1.5 text-xs" />
-              </div>
-              <div id="saleField" class="hidden">
-                <label class="block text-[11px] font-semibold text-slate-700 mb-0.5">매매가 (만원)</label>
-                <input type="number" id="regSalePrice" min="0" placeholder="예: 280000" oninput="updateSectionSummaries()" class="w-full border border-slate-300 bg-white rounded-lg px-2 py-1.5 text-xs" />
-              </div>
+          <div id="body_sec2" class="p-3.5 space-y-3">
+            <div class="grid grid-cols-2 gap-2.5">
               <div>
-                <label class="block text-[11px] font-semibold text-slate-700 mb-0.5">전용/공급면적 (㎡ 또는 평)</label>
-                <input type="text" id="regArea" placeholder="예: 84㎡ (34평)" oninput="updateSectionSummaries()" class="w-full border border-slate-300 bg-white rounded-lg px-2 py-1.5 text-xs" />
+                <div class="flex items-center justify-between mb-1">
+                  <label id="depositLabel" class="text-[11px] font-bold text-slate-700">보증금 / 전세가 (만원) *</label>
+                  <span id="priceModeTag" class="text-[10px] font-bold text-amber-800">[보증금]</span>
+                </div>
+                <input type="text" id="regDepositText" inputmode="numeric" placeholder="예: 500 → 500(만원)"
+                  oninput="formatManwonInput(this)"
+                  onblur="formatManwonInput(this)"
+                  class="w-full border border-slate-300 bg-white rounded-lg px-3 py-2 text-xs font-semibold text-slate-900" />
+              </div>
+              <div id="monthlyBox">
+                <label class="block text-[11px] font-bold text-slate-700 mb-1">월세 (만원)</label>
+                <input type="text" id="regMonthlyText" inputmode="numeric" placeholder="예: 250 → 250(만원)"
+                  oninput="formatManwonInput(this)"
+                  onblur="formatManwonInput(this)"
+                  class="w-full border border-slate-300 bg-white rounded-lg px-3 py-2 text-xs font-semibold text-slate-900" />
               </div>
             </div>
 
-            <div class="grid grid-cols-2 gap-2">
+            <div class="grid grid-cols-2 gap-2.5">
               <div>
-                <label class="block text-[11px] font-semibold text-slate-700 mb-0.5">진행 상태</label>
-                <select id="regStatus" onchange="updateSectionSummaries()" class="w-full border border-slate-300 bg-white rounded-lg px-2 py-1.5 text-xs">
-                  <option value="ACTIVE">1. 매물물건</option>
-                  <option value="IN_PROGRESS">2. 계약진행중</option>
-                  <option value="SOLD">3. 계약완료</option>
-                </select>
+                <label class="block text-[11px] font-bold text-slate-700 mb-1">관리비 (만원)</label>
+                <input type="text" id="regMgmtFee" inputmode="numeric" placeholder="예: 15 → 15(만원)"
+                  oninput="formatManwonInput(this)"
+                  onblur="formatManwonInput(this)"
+                  class="w-full border border-slate-300 bg-white rounded-lg px-3 py-2 text-xs" />
               </div>
               <div>
-                <label class="block text-[11px] font-semibold text-slate-700 mb-0.5">입주 가능일</label>
-                <input type="text" id="regMoveIn" placeholder="예: 즉시입주 / 협의" oninput="updateSectionSummaries()" class="w-full border border-slate-300 bg-white rounded-lg px-2 py-1.5 text-xs" />
+                <label class="block text-[11px] font-bold text-slate-700 mb-1">융자금</label>
+                <input type="text" id="regLoan" placeholder="예: 없음 / 3억" oninput="updateSectionSummaries()"
+                  class="w-full border border-slate-300 bg-white rounded-lg px-3 py-2 text-xs" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2">
+              <div>
+                <div class="flex items-center justify-between mb-1 gap-1">
+                  <label class="text-[11px] font-bold text-slate-700 truncate">입주가능일</label>
+                  <span id="moveInPresetBadge" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 shrink-0">즉시입주</span>
+                </div>
+                <select id="regMoveInSelect" onchange="handleMoveInPresetChange()" class="w-full border border-slate-300 bg-white rounded-lg px-2 py-2 text-xs">
+                  <option value="즉시입주" selected>즉시입주</option>
+                  <option value="협의">협의</option>
+                  <option value="직접입력">직접입력</option>
+                </select>
+                <input type="text" id="regMoveInCustom" placeholder="입주일 직접입력" oninput="updateSectionSummaries()"
+                  class="hidden mt-1.5 w-full border border-slate-300 bg-white rounded-lg px-2 py-1.5 text-xs" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-700 mb-1">주차가능</label>
+                <input type="text" id="regParking" placeholder="가능 (1대)" oninput="updateSectionSummaries()"
+                  class="w-full border border-slate-300 bg-white rounded-lg px-2.5 py-2 text-xs" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-700 mb-1">최초등록일</label>
+                <input type="date" id="regCreatedDate" onchange="updateSectionSummaries()"
+                  class="w-full border border-slate-300 bg-white rounded-lg px-2 py-2 text-xs" />
               </div>
             </div>
           </div>
         </div>
 
-        <!-- 섹션 3: 임대인/매도인 연락처 -->
-        <div class="bg-slate-50 rounded-xl border border-slate-200/80 overflow-hidden">
-          <button type="button" onclick="toggleSection('sec3')" class="w-full px-3.5 py-2 flex items-center justify-between text-left bg-slate-100/70 hover:bg-slate-100 transition">
-            <span class="text-xs font-bold text-amber-900 flex items-center gap-1.5">
-              <i data-lucide="phone" class="w-3.5 h-3.5"></i> 3. 소유주 · 연락처 <span id="sum_sec3" class="font-normal text-slate-500 ml-1"></span>
+        <!-- 3. 전용/공급면적(㎡/평) · 방/욕실 · 층(-10~100) · 방향/복도 -->
+        <div class="bg-white rounded-xl border border-slate-200 shadow-2xs overflow-hidden">
+          <button type="button" onclick="toggleSection('sec3')" class="w-full px-3.5 py-2.5 flex items-center justify-between text-left bg-slate-50/80 hover:bg-slate-100/70 transition border-b border-slate-100">
+            <span class="text-xs font-bold text-amber-950 flex items-center gap-1.5">
+              <i data-lucide="ruler" class="w-3.5 h-3.5 text-amber-800"></i>
+              3. 전용/공급면적(㎡/평) · 방/욕실 · 층 · 방향/복도
+              <span id="sum_sec3" class="font-semibold text-amber-800 ml-1">5층 · 남향</span>
             </span>
             <i data-lucide="chevron-down" id="icon_sec3" class="w-4 h-4 text-slate-500 transition-transform"></i>
           </button>
-          <div id="body_sec3" class="p-3 grid grid-cols-2 gap-2">
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-700 mb-0.5">소유주 / 담당자명</label>
-              <input type="text" id="regOwnerName" placeholder="예: 김OO" oninput="updateSectionSummaries()" class="w-full border border-slate-300 bg-white rounded-lg px-2.5 py-1.5 text-xs" />
+          <div id="body_sec3" class="p-3.5 space-y-3">
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-bold text-slate-700 mb-1">전용면적 * <span class="font-normal text-amber-800">(숫자 입력 시 평 자동표기)</span></label>
+                <input type="text" id="regExclusiveArea" inputmode="decimal" placeholder="예: 84 → 84㎡(34평)"
+                  oninput="formatAreaInput(this)"
+                  onblur="formatAreaInput(this)"
+                  class="w-full border border-slate-300 bg-white rounded-lg px-3 py-2 text-xs font-semibold text-slate-900" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-700 mb-1">공급면적 <span class="font-normal text-amber-800">(숫자 입력 시 평 자동표기)</span></label>
+                <input type="text" id="regSupplyArea" inputmode="decimal" placeholder="예: 112 → 112㎡(34평)"
+                  oninput="formatAreaInput(this)"
+                  onblur="formatAreaInput(this)"
+                  class="w-full border border-slate-300 bg-white rounded-lg px-3 py-2 text-xs font-semibold text-slate-900" />
+              </div>
             </div>
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-700 mb-0.5">연락처</label>
-              <input type="text" id="regOwnerPhone" placeholder="예: 010-1234-5678" oninput="updateSectionSummaries()" class="w-full border border-slate-300 bg-white rounded-lg px-2.5 py-1.5 text-xs" />
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-bold text-slate-700 mb-1">방수 (숫자만 입력)</label>
+                <input type="number" min="0" id="regRooms" placeholder="예: 1" oninput="updateSectionSummaries()"
+                  class="w-full border border-slate-300 bg-white rounded-lg px-3 py-2 text-xs" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-700 mb-1">욕실수 (숫자만 입력)</label>
+                <input type="number" min="0" id="regBathrooms" placeholder="예: 2" oninput="updateSectionSummaries()"
+                  class="w-full border border-slate-300 bg-white rounded-lg px-3 py-2 text-xs" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-bold text-slate-700 mb-1">해당층 (-10~100)</label>
+                <select id="regFloor" onchange="updateSectionSummaries()" class="w-full border border-slate-300 bg-white rounded-lg px-2.5 py-2 text-xs"></select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-700 mb-1">총층수</label>
+                <select id="regTotalFloors" onchange="updateSectionSummaries()" class="w-full border border-slate-300 bg-white rounded-lg px-2.5 py-2 text-xs"></select>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-bold text-slate-700 mb-1">방향</label>
+                <select id="regDirection" onchange="updateSectionSummaries()" class="w-full border border-slate-300 bg-white rounded-lg px-2.5 py-2 text-xs">
+                  <option value="남향" selected>남향</option>
+                  <option value="남동향">남동향</option>
+                  <option value="남서향">남서향</option>
+                  <option value="동향">동향</option>
+                  <option value="서향">서향</option>
+                  <option value="북향">북향</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-700 mb-1">복도 구조</label>
+                <select id="regHallway" onchange="updateSectionSummaries()" class="w-full border border-slate-300 bg-white rounded-lg px-2.5 py-2 text-xs">
+                  <option value="계단식" selected>계단식</option>
+                  <option value="복도식">복도식</option>
+                  <option value="혼합식">혼합식</option>
+                </select>
+              </div>
             </div>
           </div>
         </div>
 
-        <!-- 섹션 4: 옵션 및 내부 메모 -->
-        <div class="bg-slate-50 rounded-xl border border-slate-200/80 overflow-hidden">
-          <button type="button" onclick="toggleSection('sec4')" class="w-full px-3.5 py-2 flex items-center justify-between text-left bg-slate-100/70 hover:bg-slate-100 transition">
-            <span class="text-xs font-bold text-amber-900 flex items-center gap-1.5">
-              <i data-lucide="file-text" class="w-3.5 h-3.5"></i> 4. 옵션 · 내부 메모 <span id="sum_sec4" class="font-normal text-slate-500 ml-1"></span>
+        <!-- 4. 연락처 (임대인·임차인·부동산 각 3칸 기본, +추가 가능) -->
+        <div class="bg-amber-50/70 rounded-xl border border-amber-200/90 shadow-2xs overflow-hidden">
+          <button type="button" onclick="toggleSection('sec4')" class="w-full px-3.5 py-2.5 flex items-center justify-between text-left bg-amber-100/60 hover:bg-amber-100 transition border-b border-amber-200/70">
+            <span class="text-xs font-bold text-amber-950 flex items-center gap-1.5">
+              <i data-lucide="phone-call" class="w-3.5 h-3.5 text-amber-800"></i>
+              4. 연락처 (임대인·임차인·부동산 각 3칸 기본, +추가 가능)
+              <span id="sum_sec4" class="font-normal text-amber-900/70 ml-1"></span>
             </span>
-            <i data-lucide="chevron-down" id="icon_sec4" class="w-4 h-4 text-slate-500 transition-transform"></i>
+            <i data-lucide="chevron-down" id="icon_sec4" class="w-4 h-4 text-amber-900 transition-transform"></i>
           </button>
-          <div id="body_sec4" class="p-3 space-y-2">
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-700 mb-0.5">옵션 / 특이사항</label>
-              <input type="text" id="regOptions" placeholder="예: 시스템에어컨, 주차2대, 남향, 올수리" oninput="updateSectionSummaries()" class="w-full border border-slate-300 bg-white rounded-lg px-2.5 py-1.5 text-xs" />
+          <div id="body_sec4" class="p-3.5 space-y-3">
+            <div class="bg-white p-3 rounded-xl border border-amber-200/80 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-slate-800">임대인 연락처 (3개 이상 입력 가능)</span>
+                <button type="button" onclick="addContactRow('landlord')" class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-950 text-[11px] font-bold transition">
+                  + 번호 추가
+                </button>
+              </div>
+              <div id="landlordContactsList" class="space-y-2"></div>
             </div>
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-700 mb-0.5">내부 메모 (비밀번호·현장팁 등)</label>
-              <textarea id="regMemo" rows="2" placeholder="도어락 비번, 거주자 협의사항, 중개 포인트..." oninput="updateSectionSummaries()" class="w-full border border-slate-300 bg-white rounded-lg px-2.5 py-1.5 text-xs"></textarea>
+
+            <div class="bg-white p-3 rounded-xl border border-amber-200/80 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-slate-800">임차인 연락처 (3개 이상 입력 가능)</span>
+                <button type="button" onclick="addContactRow('tenant')" class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-950 text-[11px] font-bold transition">
+                  + 번호 추가
+                </button>
+              </div>
+              <div id="tenantContactsList" class="space-y-2"></div>
+            </div>
+
+            <div class="bg-white p-3 rounded-xl border border-amber-200/80 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-slate-800">부동산 연락처 (3개 이상 입력 가능)</span>
+                <button type="button" onclick="addContactRow('agency')" class="px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-950 text-[11px] font-bold transition">
+                  + 번호 추가
+                </button>
+              </div>
+              <div id="agencyContactsList" class="space-y-2"></div>
             </div>
           </div>
         </div>
 
-        <div class="pt-2 flex items-center justify-end gap-2">
-          <button type="button" onclick="closeRegisterModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition">
+        <!-- 5. 옵션사항 -->
+        <div class="bg-white rounded-xl border border-slate-200 shadow-2xs overflow-hidden">
+          <button type="button" onclick="toggleSection('sec5')" class="w-full px-3.5 py-2.5 flex items-center justify-between text-left bg-slate-50/80 hover:bg-slate-100/70 transition border-b border-slate-100">
+            <span class="text-xs font-bold text-amber-950 flex items-center gap-1.5">
+              <i data-lucide="check-square" class="w-3.5 h-3.5 text-amber-800"></i>
+              5. 옵션사항
+              <span id="sum_sec5" class="font-normal text-slate-500 ml-1"></span>
+            </span>
+            <i data-lucide="chevron-down" id="icon_sec5" class="w-4 h-4 text-slate-500 transition-transform"></i>
+          </button>
+          <div id="body_sec5" class="p-3.5 space-y-3">
+            <div id="optionCheckboxes" class="grid grid-cols-3 gap-2 text-xs"></div>
+            <div>
+              <input type="text" id="regCustomOption" placeholder="기타 추가 옵션 직접 입력" oninput="updateSectionSummaries()"
+                class="w-full border border-slate-300 bg-white rounded-lg px-3 py-2 text-xs" />
+            </div>
+          </div>
+        </div>
+
+        <!-- 6. 사진 및 비공개 관리 메모 -->
+        <div class="bg-white rounded-xl border border-slate-200 shadow-2xs overflow-hidden">
+          <button type="button" onclick="toggleSection('sec6')" class="w-full px-3.5 py-2.5 flex items-center justify-between text-left bg-slate-50/80 hover:bg-slate-100/70 transition border-b border-slate-100">
+            <span class="text-xs font-bold text-amber-950 flex items-center gap-1.5">
+              <i data-lucide="image" class="w-3.5 h-3.5 text-amber-800"></i>
+              6. 사진 및 비공개 관리 메모
+              <span id="sum_sec6" class="font-normal text-slate-500 ml-1"></span>
+            </span>
+            <i data-lucide="chevron-down" id="icon_sec6" class="w-4 h-4 text-slate-500 transition-transform"></i>
+          </button>
+          <div id="body_sec6" class="p-3.5 space-y-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-800 mb-1.5">사진 첨부</label>
+              <div class="flex items-center gap-2.5 flex-wrap">
+                <label class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-300 text-xs font-semibold text-slate-800 cursor-pointer transition">
+                  파일 선택
+                  <input type="file" id="regPhotoInput" accept="image/*" multiple onchange="handlePhotoSelect(event)" class="hidden" />
+                </label>
+                <span id="photoFileStatus" class="text-xs text-slate-500">선택된 파일 없음</span>
+              </div>
+              <div id="photoPreviewList" class="flex items-center gap-2 flex-wrap mt-2"></div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-800 mb-1">
+                비공개 관리 메모 (전화번호 포함 시 자동 하이픈 및 통화연결)
+              </label>
+              <textarea id="regMemo" rows="3" placeholder="출입 비번, 특약, 가격 조율 메모, 연락처 등" oninput="handleMemoPhoneFormat(this)"
+                class="w-full border border-slate-300 bg-white rounded-lg px-3 py-2 text-xs"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-1 flex items-center justify-end gap-2">
+          <button type="button" onclick="closeRegisterModal()" class="px-4 py-2.5 rounded-xl text-xs font-bold text-slate-700 bg-slate-200/80 hover:bg-slate-300/80 transition">
             취소
           </button>
-          <button type="submit" class="px-5 py-2 rounded-xl text-xs font-bold text-white bg-amber-800 hover:bg-amber-900 shadow-sm transition flex items-center gap-1.5">
-            <i data-lucide="check" class="w-4 h-4"></i> 장부에 저장
+          <button type="submit" class="px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-amber-800 hover:bg-amber-900 shadow-sm transition flex items-center gap-1.5">
+            <i data-lucide="check" class="w-4 h-4"></i> 장부에 등록
           </button>
         </div>
       </form>
@@ -542,7 +734,7 @@
         <form onsubmit="addCustomerNote(event)" class="bg-slate-50 p-3 rounded-xl border border-slate-200 space-y-2">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <input type="text" id="custName" required placeholder="손님명 (예: 박OO / 법인명)" class="border border-slate-300 bg-white rounded-lg px-2.5 py-1.5" />
-            <input type="text" id="custPhone" placeholder="연락처 (예: 010-9876-5432)" class="border border-slate-300 bg-white rounded-lg px-2.5 py-1.5" />
+            <input type="text" id="custPhone" inputmode="tel" placeholder="연락처 (숫자만 입력 시 자동 하이픈)" oninput="formatPhoneInput(this)" class="border border-slate-300 bg-white rounded-lg px-2.5 py-1.5" />
           </div>
           <input type="text" id="custNeed" required placeholder="희망 조건 (예: 역삼동 전세 6억, 주차 1대, 즉시입주)" class="w-full border border-slate-300 bg-white rounded-lg px-2.5 py-1.5" />
           <div class="flex justify-end">
@@ -584,7 +776,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
-    import { getDatabase, ref, onValue, set, get } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-database.js";
+    import { getDatabase, ref, onValue, set } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-database.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyAHXGF SdN6Pp3V6eBv-xQY0zTU5zVAKbUk".replace(/\s+/g, ""),
@@ -601,11 +793,20 @@
     const db = getDatabase(app);
 
     const STORAGE_KEYS = {
-      AUTH: 'gn_realtor_auth_v23',
-      PW: 'gn_realtor_pw_v23',
-      PROPS: 'gn_realtor_props_v23',
-      CUSTS: 'gn_realtor_custs_v23'
+      AUTH: 'gn_realtor_auth_v25',
+      PW: 'gn_realtor_pw_v25',
+      PROPS: 'gn_realtor_props_v25',
+      CUSTS: 'gn_realtor_custs_v25'
     };
+
+    const OPTION_ITEMS = [
+      '풀옵션', '시스템에어컨', '벽걸이에어컨',
+      '냉장고', '세탁기', '건조기',
+      '인덕션/가스레인지', '전자레인지', '빌트인옷장',
+      '엘리베이터', '베란다/테라스', '신축/올수리',
+      '전세대출가능', '반려동물가능', '단기임대가능',
+      '보안/CCTV'
+    ];
 
     const GU_BY_DONG = {
       역삼동: '강남구', 개포동: '강남구', 청담동: '강남구', 삼성동: '강남구', 대치동: '강남구',
@@ -626,36 +827,30 @@
         dong: '대치동',
         complexName: '래미안대치팰리스',
         unitInfo: '104동 1202호',
-        deposit: 165000,
-        monthly: 0,
-        salePrice: 0,
-        area: '84㎡ (34평)',
-        status: 'ACTIVE',
+        depositText: '165,000(만원)',
+        monthlyText: '',
+        mgmtFee: '25(만원)',
+        loan: '없음',
         moveIn: '즉시입주',
-        ownerName: '이OO',
-        ownerPhone: '010-2345-6789',
-        options: '시스템에어컨, 남동향, 주차2대',
-        memo: '학군 문의 많음, 집주인 협의 가능',
+        parking: '가능 (2대)',
+        createdDate: '2026-12-11',
+        supplyArea: '112㎡(34평)',
+        exclusiveArea: '84㎡(25평)',
+        rooms: '3',
+        bathrooms: '2',
+        floor: '12층',
+        totalFloors: '25층',
+        direction: '남동향',
+        hallway: '계단식',
+        landlordContacts: ['이OO 010-2345-6789', '', ''],
+        tenantContacts: ['', '', ''],
+        agencyContacts: ['', '', ''],
+        options: ['시스템에어컨', '엘리베이터'],
+        customOption: '학군 우수',
+        photos: [],
+        memo: '집주인 협의 가능 010-2345-6789',
+        status: 'ACTIVE',
         x: 52, y: 42
-      },
-      {
-        id: 'p_2',
-        category: '사무실',
-        tradeType: '월세',
-        dong: '역삼동',
-        complexName: '테헤란로타워',
-        unitInfo: '9층 901호',
-        deposit: 5000,
-        monthly: 420,
-        salePrice: 0,
-        area: '148㎡ (45평)',
-        status: 'IN_PROGRESS',
-        moveIn: '다음달 중순',
-        ownerName: '최OO',
-        ownerPhone: '010-8765-4321',
-        options: '룸3개, 탕비실, 냉난방기 완비',
-        memo: '가계약 협의 중',
-        x: 38, y: 35
       }
     ];
 
@@ -665,11 +860,157 @@
       category: 'ALL',
       status: 'ALL',
       dong: 'ALL',
+      recordType: 'PROPERTY',
+      formRecordType: 'PROPERTY',
       selectedId: null,
       properties: [],
       customers: [],
-      cloudReady: false
+      cloudReady: false,
+      draftPhotos: []
     };
+
+    // 1) 금액 자동 포맷: 숫자 입력 시 "500(만원)" / "1,500(만원)" 표기 + 커서를 "(만원)" 앞에 유지
+    window.formatManwonInput = function(el) {
+      if (!el) return;
+      const raw = el.value.replace(/\(만원\)/g, '');
+      const digits = raw.replace(/[^0-9]/g, '');
+      if (!digits) {
+        el.value = '';
+        updateSectionSummaries();
+        return;
+      }
+      const formattedNum = Number(digits).toLocaleString('ko-KR');
+      const nextVal = `${formattedNum}(만원)`;
+      el.value = nextVal;
+      const caretPos = formattedNum.length;
+      if (document.activeElement === el && el.setSelectionRange) {
+        el.setSelectionRange(caretPos, caretPos);
+      }
+      updateSectionSummaries();
+    };
+
+    // 2) 전용/공급면적 자동 연산 포맷: "84" 입력 시 "84㎡(34평)" (84일 때 34평 기준 / 일반 면적은 / 3.3058 반올림)
+    function calcPyeongFromSqm(sqmNum) {
+      if (!sqmNum || isNaN(sqmNum)) return 0;
+      if (Math.abs(sqmNum - 84) < 0.5) return 34;
+      return Math.round(sqmNum / 3.3058);
+    }
+
+    window.formatAreaInput = function(el) {
+      if (!el) return;
+      // 기존에 자동 생성된 "㎡(XX평)" 꼬리표 제거 후 숫자(소수점 포함)만 추출
+      const stripped = el.value.replace(/㎡\(\d+평\)/g, '').replace(/㎡/g, '');
+      const match = stripped.match(/\d+(?:\.\d*)?/);
+      if (!match) {
+        el.value = '';
+        updateSectionSummaries();
+        return;
+      }
+      const numStr = match[0];
+      const numVal = parseFloat(numStr);
+      if (isNaN(numVal) || numVal <= 0) {
+        el.value = numStr;
+        updateSectionSummaries();
+        return;
+      }
+      const py = calcPyeongFromSqm(numVal);
+      const nextVal = `${numStr}㎡(${py}평)`;
+      el.value = nextVal;
+      const caretPos = numStr.length;
+      if (document.activeElement === el && el.setSelectionRange) {
+        el.setSelectionRange(caretPos, caretPos);
+      }
+      updateSectionSummaries();
+    };
+
+    // 3) 전화번호 자동 하이픈 포맷터 (숫자만 입력 시: 9자리 010-000-0000 또는 9~10자리 010-0000-0000 / 11자리 010-0000-0000)
+    function formatKoreanPhoneDigits(digits) {
+      if (!digits) return '';
+      if (digits.startsWith('02')) {
+        if (digits.length <= 2) return digits;
+        if (digits.length <= 5) return `${digits.slice(0, 2)}-${digits.slice(2)}`;
+        if (digits.length <= 9) return `${digits.slice(0, 2)}-${digits.slice(2, 5)}-${digits.slice(5)}`;
+        return `${digits.slice(0, 2)}-${digits.slice(2, 6)}-${digits.slice(6, 10)}`;
+      }
+      if (digits.length <= 3) return digits;
+      if (digits.length <= 6) return `${digits.slice(0, 3)}-${digits.slice(3)}`;
+      if (digits.length <= 8) return `${digits.slice(0, 3)}-${digits.slice(3, 7)}-${digits.slice(7)}`;
+      if (digits.length === 9) {
+        // 9자리 입력 시 요청 형식(010-0000-00 / 000-0000-00)
+        return `${digits.slice(0, 3)}-${digits.slice(3, 7)}-${digits.slice(7, 9)}`;
+      }
+      if (digits.length === 10) {
+        // 10자리 입력 시 요청 형식(010-0000-000)
+        return `${digits.slice(0, 3)}-${digits.slice(3, 7)}-${digits.slice(7, 10)}`;
+      }
+      // 11자리 이상(표준 휴대폰 010-0000-0000)
+      return `${digits.slice(0, 3)}-${digits.slice(3, 7)}-${digits.slice(7, 11)}`;
+    }
+
+    function autoFormatPhonesInText(text) {
+      if (!text) return '';
+      // 이름 등 텍스트와 함께 입력된 7~11자리 연속 숫자열 또는 기존 하이픈 번호를 자동 하이픈 형식으로 변환
+      return text.replace(/(?<!\d)(0\d{1,2})-?(\d{3,4})-?(\d{1,4})(?!\d)/g, (full, p1, p2, p3) => {
+        const rawDigits = `${p1}${p2}${p3}`;
+        if (rawDigits.length < 7) return full;
+        return formatKoreanPhoneDigits(rawDigits);
+      });
+    }
+
+    window.formatPhoneInput = function(el) {
+      if (!el) return;
+      const cur = el.value;
+      const formatted = autoFormatPhonesInText(cur);
+      if (formatted !== cur) {
+        el.value = formatted;
+      }
+      updateSectionSummaries();
+    };
+
+    window.handleMemoPhoneFormat = function(el) {
+      if (!el) return;
+      const pos = el.selectionStart;
+      const before = el.value;
+      const after = autoFormatPhonesInText(before);
+      if (after !== before) {
+        const diff = after.length - before.length;
+        el.value = after;
+        if (el.setSelectionRange && typeof pos === 'number') {
+          el.setSelectionRange(Math.max(0, pos + diff), Math.max(0, pos + diff));
+        }
+      }
+      updateSectionSummaries();
+    };
+
+    function initStaticFormControls() {
+      const floorSel = document.getElementById('regFloor');
+      const totalSel = document.getElementById('regTotalFloors');
+      if (floorSel && !floorSel.options.length) {
+        for (let i = -10; i <= 100; i++) {
+          if (i === 0) continue;
+          const label = i < 0 ? `지하${Math.abs(i)}층` : `${i}층`;
+          const opt = new Option(label, label, i === 5, i === 5);
+          floorSel.add(opt);
+        }
+      }
+      if (totalSel && !totalSel.options.length) {
+        for (let i = 1; i <= 100; i++) {
+          const label = `${i}층`;
+          const opt = new Option(label, label, i === 15, i === 15);
+          totalSel.add(opt);
+        }
+      }
+
+      const optWrap = document.getElementById('optionCheckboxes');
+      if (optWrap && !optWrap.children.length) {
+        optWrap.innerHTML = OPTION_ITEMS.map((item, idx) => `
+          <label class="flex items-center gap-1.5 px-2 py-1.5 rounded-lg border border-slate-200 bg-slate-50/60 hover:bg-amber-50/50 cursor-pointer select-none">
+            <input type="checkbox" id="opt_cb_${idx}" value="${item}" onchange="updateSectionSummaries()" class="rounded text-amber-800 focus:ring-amber-700 shrink-0" />
+            <span class="truncate text-[11px] font-medium text-slate-700">${item}</span>
+          </label>
+        `).join('');
+      }
+    }
 
     function setSyncStatus(status, label) {
       const badge = document.getElementById('syncBadge');
@@ -736,16 +1077,10 @@
 
       onValue(custsRef, (snapshot) => {
         const val = snapshot.val();
-        if (val === null) {
-          state.customers = [];
-        } else {
-          state.customers = Array.isArray(val) ? val.filter(Boolean) : Object.values(val);
-        }
+        state.customers = val === null ? [] : (Array.isArray(val) ? val.filter(Boolean) : Object.values(val));
         localStorage.setItem(STORAGE_KEYS.CUSTS, JSON.stringify(state.customers));
         const modal = document.getElementById('customerModal');
-        if (modal && !modal.classList.contains('hidden')) {
-          renderCustomers();
-        }
+        if (modal && !modal.classList.contains('hidden')) renderCustomers();
       });
     }
 
@@ -771,6 +1106,7 @@
     }
 
     function initAuth() {
+      initStaticFormControls();
       const isLoggedIn = localStorage.getItem(STORAGE_KEYS.AUTH) === 'true';
       if (isLoggedIn) {
         document.getElementById('loginScreen').classList.add('hidden');
@@ -853,9 +1189,11 @@
     };
 
     function formatPrice(p) {
-      if (p.tradeType === '매매') return `매매 ${(Number(p.salePrice) || 0).toLocaleString()}만`;
-      if (p.tradeType === '전세') return `전세 ${(Number(p.deposit) || 0).toLocaleString()}만`;
-      return `월세 ${(Number(p.deposit) || 0).toLocaleString()} / ${(Number(p.monthly) || 0).toLocaleString()}만`;
+      const dep = p.depositText || '0(만원)';
+      if (p.tradeType === '매매') return `매매 ${dep}`;
+      if (p.tradeType === '전세') return `전세 ${dep}`;
+      const mon = p.monthlyText ? ` / ${p.monthlyText}` : '';
+      return `월세 ${dep}${mon}`;
     }
 
     function statusBadge(status) {
@@ -864,11 +1202,22 @@
       return '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-900">1.매물물건</span>';
     }
 
+    function linkifyPhones(text) {
+      if (!text) return '';
+      const escaped = text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      return escaped.replace(/(01[016789]-?\d{3,4}-?\d{2,4}|\d{2,3}-?\d{3,4}-?\d{2,4})/g, match => {
+        const digits = match.replace(/[^0-9]/g, '');
+        return `<a href="tel:${digits}" onclick="event.stopPropagation()" class="text-amber-900 font-bold underline decoration-amber-600/60">${match}</a>`;
+      });
+    }
+
     function getFilteredList() {
       const q = state.search.trim().toLowerCase();
       const hideSold = document.getElementById('hideSoldCheckbox')?.checked;
 
       return state.properties.filter(p => {
+        const rType = p.recordType || 'PROPERTY';
+        if (rType !== state.recordType) return false;
         if (hideSold && p.status === 'SOLD') return false;
         if (state.status !== 'ALL' && p.status !== state.status) return false;
         if (state.type !== 'ALL' && p.tradeType !== state.type) return false;
@@ -882,7 +1231,12 @@
           }
         }
         if (q) {
-          const blob = `${p.dong} ${p.complexName} ${p.unitInfo} ${p.ownerName} ${p.ownerPhone} ${p.options} ${p.memo}`.toLowerCase();
+          const allContacts = [
+            ...(p.landlordContacts || []),
+            ...(p.tenantContacts || []),
+            ...(p.agencyContacts || [])
+          ].join(' ');
+          const blob = `${p.dong} ${p.complexName} ${p.unitInfo} ${allContacts} ${(p.options || []).join(' ')} ${p.customOption || ''} ${p.memo || ''}`.toLowerCase();
           if (!blob.includes(q)) return false;
         }
         return true;
@@ -890,7 +1244,14 @@
     }
 
     window.renderProperties = function() {
-      const all = state.properties;
+      const propAll = state.properties.filter(x => (x.recordType || 'PROPERTY') === 'PROPERTY');
+      const custAll = state.properties.filter(x => (x.recordType || 'PROPERTY') === 'CUSTOMER');
+      const pCntEl = document.getElementById('propModeCount');
+      const cCntEl = document.getElementById('custModeCount');
+      if (pCntEl) pCntEl.textContent = propAll.length;
+      if (cCntEl) cCntEl.textContent = custAll.length;
+
+      const all = state.recordType === 'CUSTOMER' ? custAll : propAll;
       document.getElementById('cnt_ALL').textContent = all.length;
       document.getElementById('cnt_ACTIVE').textContent = all.filter(x => x.status === 'ACTIVE').length;
       document.getElementById('cnt_IN_PROGRESS').textContent = all.filter(x => x.status === 'IN_PROGRESS').length;
@@ -901,10 +1262,16 @@
 
       const container = document.getElementById('propertyList');
       if (!list.length) {
-        container.innerHTML = '<div class="text-center py-12 text-xs text-slate-400">조건에 맞는 매물이 없습니다.</div>';
+        container.innerHTML = `<div class="text-center py-12 text-xs text-slate-400">${state.recordType === 'CUSTOMER' ? '조건에 맞는 등록 손님이 없습니다.' : '조건에 맞는 매물이 없습니다.'}</div>`;
       } else {
         container.innerHTML = list.map(p => {
           const selected = state.selectedId === p.id;
+          const exDisplay = p.exclusiveArea ? (p.exclusiveArea.includes('㎡') ? `전용 ${p.exclusiveArea}` : `전용 ${p.exclusiveArea}㎡`) : '';
+          const supDisplay = p.supplyArea ? (p.supplyArea.includes('㎡') ? `공급 ${p.supplyArea}` : `공급 ${p.supplyArea}㎡`) : '';
+          const areaSummary = [exDisplay, supDisplay, p.floor || '', p.direction || ''].filter(Boolean).join(' · ');
+          const primaryContact = (p.landlordContacts || []).find(Boolean) || (p.tenantContacts || []).find(Boolean) || (p.agencyContacts || []).find(Boolean) || '';
+          const optList = [...(p.options || []), p.customOption].filter(Boolean);
+
           return `
             <div onclick="selectProperty('${p.id}')" class="p-3.5 rounded-xl border ${selected ? 'border-amber-700 bg-amber-50/40 shadow-sm' : 'border-slate-200 bg-white hover:border-slate-300'} cursor-pointer transition space-y-2">
               <div class="flex items-start justify-between gap-2">
@@ -918,11 +1285,19 @@
                 <span class="text-xs font-extrabold text-amber-900 whitespace-nowrap">${formatPrice(p)}</span>
               </div>
               <div class="text-[11px] text-slate-600 flex items-center justify-between gap-2">
-                <span>${p.area || '면적 미기재'} · ${p.moveIn || '입주협의'}</span>
-                <span class="text-slate-500">${p.ownerPhone || ''}</span>
+                <span>${areaSummary || '면적 미기재'}</span>
+                <span>${linkifyPhones(primaryContact)}</span>
               </div>
-              ${p.options ? `<p class="text-[11px] text-slate-500 truncate">${p.options}</p>` : ''}
-              ${p.memo ? `<p class="text-[11px] text-amber-900/80 bg-amber-50/70 px-2 py-1 rounded">메모: ${p.memo}</p>` : ''}
+              ${optList.length ? `<p class="text-[11px] text-slate-500 truncate">${optList.join(', ')}</p>` : ''}
+              ${(p.status === 'IN_PROGRESS' && (p.preContractDate || p.mainContractDate || p.contractLandlord || p.contractTenant || p.jointAgency)) ? `
+                <div class="text-[11px] text-indigo-950 bg-indigo-50/80 border border-indigo-100 px-2.5 py-1.5 rounded-lg space-y-0.5">
+                  <div class="font-bold">가계약 ${p.preContractDate || '-'} · 본계약 ${p.mainContractDate || '-'}</div>
+                  ${p.contractLandlord ? `<div>임대인: ${linkifyPhones(p.contractLandlord)}</div>` : ''}
+                  ${p.contractTenant ? `<div>임차인: ${linkifyPhones(p.contractTenant)}</div>` : ''}
+                  ${p.jointAgency ? `<div>공동중개: ${linkifyPhones(p.jointAgency)}</div>` : ''}
+                </div>
+              ` : ''}
+              ${p.memo ? `<p class="text-[11px] text-amber-950/85 bg-amber-50/80 px-2 py-1 rounded">메모: ${linkifyPhones(p.memo)}</p>` : ''}
               <div class="pt-1 flex items-center justify-end gap-2 border-t border-slate-100">
                 <button type="button" onclick="event.stopPropagation(); openEditModal('${p.id}')" class="text-[11px] font-semibold text-slate-600 hover:text-amber-800 px-2 py-0.5 rounded bg-slate-100">수정</button>
                 <button type="button" onclick="event.stopPropagation(); deleteProperty('${p.id}')" class="text-[11px] font-semibold text-rose-600 hover:bg-rose-50 px-2 py-0.5 rounded">삭제</button>
@@ -985,17 +1360,18 @@
     window.autoCollapseOnInput = function(el, secId) {
       if (el.value.trim()) {
         const body = document.getElementById(`body_${secId}`);
-        if (body && !body.classList.contains('hidden')) {
-          toggleSection(secId);
-        }
+        if (body && !body.classList.contains('hidden')) toggleSection(secId);
       }
       updateSectionSummaries();
     };
 
     window.toggleAllSections = function() {
-      const bodies = ['sec1', 'sec2', 'sec3', 'sec4'].map(id => document.getElementById(`body_${id}`));
-      const anyOpen = bodies.some(b => b && !b.classList.contains('hidden'));
-      ['sec1', 'sec2', 'sec3', 'sec4'].forEach(id => {
+      const ids = ['sec1', 'sec2', 'sec3', 'sec4', 'sec5', 'sec6'];
+      const anyOpen = ids.some(id => {
+        const b = document.getElementById(`body_${id}`);
+        return b && !b.classList.contains('hidden');
+      });
+      ids.forEach(id => {
         const b = document.getElementById(`body_${id}`);
         const ic = document.getElementById(`icon_${id}`);
         if (!b) return;
@@ -1010,85 +1386,338 @@
       updateSectionSummaries();
     };
 
-    window.updateSectionSummaries = function() {
-      const dong = document.getElementById('regDong')?.value || '';
-      const name = document.getElementById('regComplexName')?.value || '';
-      const unit = document.getElementById('regUnitInfo')?.value || '';
-      document.getElementById('sum_sec1').textContent = [dong, name, unit].filter(Boolean).join(' ');
-
-      const trade = document.getElementById('regTradeType')?.value || '';
-      const dep = document.getElementById('regDeposit')?.value || '';
-      const mon = document.getElementById('regMonthly')?.value || '';
-      const sale = document.getElementById('regSalePrice')?.value || '';
-      const priceStr = trade === '매매' ? `${sale}만` : trade === '전세' ? `${dep}만` : `${dep}/${mon}만`;
-      document.getElementById('sum_sec2').textContent = `${trade} ${priceStr}`;
-
-      const owner = document.getElementById('regOwnerName')?.value || '';
-      const phone = document.getElementById('regOwnerPhone')?.value || '';
-      document.getElementById('sum_sec3').textContent = [owner, phone].filter(Boolean).join(' · ');
-
-      const opt = document.getElementById('regOptions')?.value || '';
-      document.getElementById('sum_sec4').textContent = opt;
-    };
-
-    window.handleTradeTypeChange = function() {
-      const trade = document.getElementById('regTradeType').value;
-      const depField = document.getElementById('depositField');
-      const monField = document.getElementById('monthlyField');
-      const saleField = document.getElementById('saleField');
-      if (trade === '매매') {
-        depField.classList.add('hidden');
-        monField.classList.add('hidden');
-        saleField.classList.remove('hidden');
-      } else if (trade === '전세') {
-        depField.classList.remove('hidden');
-        monField.classList.add('hidden');
-        saleField.classList.add('hidden');
-      } else {
-        depField.classList.remove('hidden');
-        monField.classList.remove('hidden');
-        saleField.classList.add('hidden');
+    window.selectFormStatus = function(status) {
+      document.getElementById('regStatus').value = status;
+      const map = {
+        ACTIVE: 'statusBtn_ACTIVE',
+        IN_PROGRESS: 'statusBtn_IN_PROGRESS',
+        SOLD: 'statusBtn_SOLD'
+      };
+      Object.entries(map).forEach(([k, btnId]) => {
+        const btn = document.getElementById(btnId);
+        if (!btn) return;
+        if (k === status) {
+          btn.className = 'py-2 px-2 rounded-xl text-xs font-bold bg-indigo-700 text-white border border-indigo-800 shadow-2xs transition';
+        } else {
+          btn.className = 'py-2 px-2 rounded-xl text-xs font-semibold bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 transition';
+        }
+      });
+      const box = document.getElementById('inProgressDetailsBox');
+      if (box) {
+        if (status === 'IN_PROGRESS') {
+          box.classList.remove('hidden');
+          lucide.createIcons();
+        } else {
+          box.classList.add('hidden');
+        }
       }
       updateSectionSummaries();
     };
 
-    window.openRegisterModal = function() {
+    window.handleTradeTypeChange = function() {
+      const trade = document.getElementById('regTradeType').value;
+      const tag = document.getElementById('priceModeTag');
+      const label = document.getElementById('depositLabel');
+      const monthlyBox = document.getElementById('monthlyBox');
+      if (trade === '매매') {
+        tag.textContent = '[매매가]';
+        label.textContent = '매매가 (만원) *';
+        monthlyBox.classList.add('hidden');
+      } else if (trade === '전세') {
+        tag.textContent = '[전세가]';
+        label.textContent = '보증금 / 전세가 (만원) *';
+        monthlyBox.classList.add('hidden');
+      } else {
+        tag.textContent = '[보증금]';
+        label.textContent = '보증금 / 전세가 (만원) *';
+        monthlyBox.classList.remove('hidden');
+      }
+      updateSectionSummaries();
+    };
+
+    window.handleMoveInPresetChange = function() {
+      const sel = document.getElementById('regMoveInSelect').value;
+      const badge = document.getElementById('moveInPresetBadge');
+      const custom = document.getElementById('regMoveInCustom');
+      if (sel === '직접입력') {
+        badge.textContent = '직접입력';
+        custom.classList.remove('hidden');
+      } else {
+        badge.textContent = sel;
+        custom.classList.add('hidden');
+      }
+      updateSectionSummaries();
+    };
+
+    function getMoveInValue() {
+      const sel = document.getElementById('regMoveInSelect').value;
+      if (sel === '직접입력') return document.getElementById('regMoveInCustom').value.trim();
+      return sel;
+    }
+
+    function contactConfig(role) {
+      if (role === 'tenant') return { listId: 'tenantContactsList', prefix: '임차인 연락처' };
+      if (role === 'agency') return { listId: 'agencyContactsList', prefix: '부동산 연락처' };
+      return { listId: 'landlordContactsList', prefix: '임대인 연락처' };
+    }
+
+    function renderContactRows(role, values) {
+      const { listId, prefix } = contactConfig(role);
+      const container = document.getElementById(listId);
+      if (!container) return;
+      const list = Array.isArray(values) && values.length >= 3
+        ? values
+        : [...(values || []), '', '', ''].slice(0, Math.max(3, (values || []).length));
+
+      container.innerHTML = list.map((val, idx) => `
+        <div class="flex items-center gap-2" data-contact-row="${role}">
+          <input type="text" value="${(val || '').replace(/"/g, '&quot;')}"
+            placeholder="${prefix} ${idx + 1} (예: 김OO 010-0000-0000)"
+            oninput="formatPhoneInput(this)"
+            class="flex-1 border border-slate-300 bg-white rounded-lg px-3 py-2 text-xs contact-input-${role}" />
+          <button type="button" onclick="removeContactRow('${role}', this)"
+            class="px-3 py-2 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-bold shrink-0 transition">
+            삭제
+          </button>
+        </div>
+      `).join('');
+      updateSectionSummaries();
+    }
+
+    window.addContactRow = function(role) {
+      const current = readContactRows(role);
+      current.push('');
+      renderContactRows(role, current);
+    };
+
+    window.removeContactRow = function(role, btnEl) {
+      const row = btnEl.closest('[data-contact-row]');
+      if (!row) return;
+      row.remove();
+      const remaining = readContactRows(role);
+      if (remaining.length < 3) {
+        renderContactRows(role, [...remaining, '', '', ''].slice(0, 3));
+      } else {
+        updateSectionSummaries();
+      }
+    };
+
+    function readContactRows(role) {
+      return Array.from(document.querySelectorAll(`.contact-input-${role}`)).map(el => el.value.trim());
+    }
+
+    function getCheckedOptions() {
+      return OPTION_ITEMS.filter((_, idx) => document.getElementById(`opt_cb_${idx}`)?.checked);
+    }
+
+    window.handlePhotoSelect = function(e) {
+      const files = Array.from(e.target.files || []);
+      if (!files.length) return;
+      const statusEl = document.getElementById('photoFileStatus');
+      statusEl.textContent = `${files.length}개 파일 처리 중...`;
+
+      Promise.all(files.map(file => new Promise(resolve => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            const maxW = 800;
+            const scale = Math.min(1, maxW / img.width);
+            canvas.width = img.width * scale;
+            canvas.height = img.height * scale;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve({ name: file.name, dataUrl: canvas.toDataURL('image/jpeg', 0.72) });
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      }))).then(results => {
+        state.draftPhotos = [...state.draftPhotos, ...results];
+        renderPhotoPreviews();
+        updateSectionSummaries();
+      });
+      e.target.value = '';
+    };
+
+    function renderPhotoPreviews() {
+      const statusEl = document.getElementById('photoFileStatus');
+      const wrap = document.getElementById('photoPreviewList');
+      if (!state.draftPhotos.length) {
+        statusEl.textContent = '선택된 파일 없음';
+        wrap.innerHTML = '';
+        return;
+      }
+      statusEl.textContent = `${state.draftPhotos.length}개 사진 첨부됨`;
+      wrap.innerHTML = state.draftPhotos.map((ph, i) => `
+        <div class="relative w-16 h-16 rounded-lg overflow-hidden border border-slate-200">
+          <img src="${ph.dataUrl}" alt="${ph.name}" class="w-full h-full object-cover" />
+          <button type="button" onclick="removeDraftPhoto(${i})" class="absolute top-0.5 right-0.5 w-4 h-4 rounded-full bg-slate-900/75 text-white text-[10px] leading-none flex items-center justify-center">×</button>
+        </div>
+      `).join('');
+    }
+
+    window.removeDraftPhoto = function(idx) {
+      state.draftPhotos.splice(idx, 1);
+      renderPhotoPreviews();
+      updateSectionSummaries();
+    };
+
+    window.updateSectionSummaries = function() {
+      const st = document.getElementById('regStatus')?.value || 'ACTIVE';
+      const stLabel = st === 'IN_PROGRESS' ? '2.계약진행중' : st === 'SOLD' ? '3.계약완료' : '1.매물물건';
+      const cat = document.getElementById('regCategory')?.value || '아파트';
+      const tr = document.getElementById('regTradeType')?.value || '월세';
+      const dong = document.getElementById('regDong')?.value || '역삼동';
+      const comp = document.getElementById('regComplexName')?.value?.trim() || '';
+      document.getElementById('sum_sec1').textContent = `[${stLabel}] · ${cat} · ${tr} · ${dong}${comp ? ` · ${comp}` : ''}`;
+
+      const dep = document.getElementById('regDepositText')?.value?.trim() || '';
+      const mon = document.getElementById('regMonthlyText')?.value?.trim() || '';
+      const mgmt = document.getElementById('regMgmtFee')?.value?.trim() || '';
+      document.getElementById('sum_sec2').textContent = [dep, mon ? `월 ${mon}` : '', mgmt ? `관리 ${mgmt}` : ''].filter(Boolean).join(' / ');
+
+      const fl = document.getElementById('regFloor')?.value || '';
+      const dir = document.getElementById('regDirection')?.value || '';
+      const exArea = document.getElementById('regExclusiveArea')?.value?.trim() || '';
+      document.getElementById('sum_sec3').textContent = [exArea, fl, dir].filter(Boolean).join(' · ');
+
+      const cCount = [...readContactRows('landlord'), ...readContactRows('tenant'), ...readContactRows('agency')].filter(Boolean).length;
+      document.getElementById('sum_sec4').textContent = cCount ? `${cCount}건 입력됨` : '';
+
+      const opts = [...getCheckedOptions(), document.getElementById('regCustomOption')?.value?.trim()].filter(Boolean);
+      document.getElementById('sum_sec5').textContent = opts.length ? `${opts.length}개 선택` : '';
+
+      const memoLen = document.getElementById('regMemo')?.value?.trim()?.length || 0;
+      document.getElementById('sum_sec6').textContent = [state.draftPhotos.length ? `사진 ${state.draftPhotos.length}장` : '', memoLen ? '메모 있음' : ''].filter(Boolean).join(' · ');
+    };
+
+    window.setListRecordMode = function(mode) {
+      state.recordType = mode;
+      state.selectedId = null;
+      const propBtn = document.getElementById('modePropBtn');
+      const custBtn = document.getElementById('modeCustBtn');
+      if (propBtn && custBtn) {
+        if (mode === 'CUSTOMER') {
+          propBtn.className = 'px-2.5 py-1 rounded-md text-[11px] font-semibold text-slate-700 hover:bg-white/70 transition';
+          custBtn.className = 'px-2.5 py-1 rounded-md text-[11px] font-bold bg-amber-800 text-white shadow-2xs transition';
+        } else {
+          propBtn.className = 'px-2.5 py-1 rounded-md text-[11px] font-bold bg-amber-800 text-white shadow-2xs transition';
+          custBtn.className = 'px-2.5 py-1 rounded-md text-[11px] font-semibold text-slate-700 hover:bg-white/70 transition';
+        }
+      }
+      renderProperties();
+    };
+
+    window.openRegisterModal = function(mode = 'PROPERTY') {
+      initStaticFormControls();
+      state.formRecordType = mode;
+      const isCust = mode === 'CUSTOMER';
       document.getElementById('editPropertyId').value = '';
-      document.getElementById('modalFormTitle').innerHTML = '<i data-lucide="building-2" class="w-4 h-4 text-amber-800"></i> 신규 매물 등록';
+      document.getElementById('modalFormTitle').innerHTML = isCust
+        ? '<i data-lucide="users" class="w-4 h-4 text-amber-800"></i> 신규 손님 등록'
+        : '<i data-lucide="building-2" class="w-4 h-4 text-amber-800"></i> 신규 매물 등록';
+      const submitBtn = document.querySelector('#registerForm button[type="submit"]');
+      if (submitBtn) {
+        submitBtn.innerHTML = isCust
+          ? '<i data-lucide="check" class="w-4 h-4"></i> 손님 장부에 등록'
+          : '<i data-lucide="check" class="w-4 h-4"></i> 장부에 등록';
+      }
       document.getElementById('registerForm').reset();
-      ['sec1', 'sec2', 'sec3', 'sec4'].forEach(id => {
+      document.getElementById('regDong').value = '역삼동';
+      document.getElementById('regFloor').value = '5층';
+      document.getElementById('regTotalFloors').value = '15층';
+      document.getElementById('regDirection').value = '남향';
+      document.getElementById('regHallway').value = '계단식';
+      document.getElementById('regMoveInSelect').value = '즉시입주';
+      document.getElementById('regCreatedDate').value = new Date().toISOString().slice(0, 10);
+      state.draftPhotos = [];
+      renderPhotoPreviews();
+      renderContactRows('landlord', ['', '', '']);
+      renderContactRows('tenant', ['', '', '']);
+      renderContactRows('agency', ['', '', '']);
+      selectFormStatus('ACTIVE');
+      handleTradeTypeChange();
+      handleMoveInPresetChange();
+
+      ['sec1', 'sec2', 'sec3', 'sec4', 'sec5', 'sec6'].forEach(id => {
         document.getElementById(`body_${id}`)?.classList.remove('hidden');
         document.getElementById(`icon_${id}`)?.classList.remove('-rotate-90');
       });
-      handleTradeTypeChange();
+
       const modal = document.getElementById('registerModal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
+      updateSectionSummaries();
       lucide.createIcons();
     };
 
     window.openEditModal = function(id) {
       const p = state.properties.find(x => x.id === id);
       if (!p) return;
-      openRegisterModal();
+      const rType = p.recordType || 'PROPERTY';
+      openRegisterModal(rType);
       document.getElementById('editPropertyId').value = p.id;
-      document.getElementById('modalFormTitle').innerHTML = '<i data-lucide="edit-3" class="w-4 h-4 text-amber-800"></i> 매물 정보 수정';
-      document.getElementById('regCategory').value = p.category;
-      document.getElementById('regTradeType').value = p.tradeType;
-      document.getElementById('regDong').value = p.dong;
-      document.getElementById('regComplexName').value = p.complexName;
+      document.getElementById('modalFormTitle').innerHTML = rType === 'CUSTOMER'
+        ? '<i data-lucide="edit-3" class="w-4 h-4 text-amber-800"></i> 손님 정보 수정'
+        : '<i data-lucide="edit-3" class="w-4 h-4 text-amber-800"></i> 매물 정보 수정';
+      document.getElementById('regCategory').value = p.category || '아파트';
+      document.getElementById('regTradeType').value = p.tradeType || '월세';
+      document.getElementById('regDong').value = p.dong || '역삼동';
+      document.getElementById('regComplexName').value = p.complexName || '';
       document.getElementById('regUnitInfo').value = p.unitInfo || '';
-      document.getElementById('regDeposit').value = p.deposit || '';
-      document.getElementById('regMonthly').value = p.monthly || '';
-      document.getElementById('regSalePrice').value = p.salePrice || '';
-      document.getElementById('regArea').value = p.area || '';
-      document.getElementById('regStatus').value = p.status || 'ACTIVE';
-      document.getElementById('regMoveIn').value = p.moveIn || '';
-      document.getElementById('regOwnerName').value = p.ownerName || '';
-      document.getElementById('regOwnerPhone').value = p.ownerPhone || '';
-      document.getElementById('regOptions').value = p.options || '';
-      document.getElementById('regMemo').value = p.memo || '';
+      document.getElementById('regPreContractDate').value = p.preContractDate || '';
+      document.getElementById('regMainContractDate').value = p.mainContractDate || '';
+      document.getElementById('regContractLandlord').value = autoFormatPhonesInText(p.contractLandlord || '');
+      document.getElementById('regContractTenant').value = autoFormatPhonesInText(p.contractTenant || '');
+      document.getElementById('regJointAgency').value = autoFormatPhonesInText(p.jointAgency || '');
+      selectFormStatus(p.status || 'ACTIVE');
+
+      document.getElementById('regDepositText').value = p.depositText || '';
+      if (p.depositText && !p.depositText.includes('(만원)')) formatManwonInput(document.getElementById('regDepositText'));
+      document.getElementById('regMonthlyText').value = p.monthlyText || '';
+      if (p.monthlyText && !p.monthlyText.includes('(만원)')) formatManwonInput(document.getElementById('regMonthlyText'));
+      document.getElementById('regMgmtFee').value = p.mgmtFee || '';
+      if (p.mgmtFee && !p.mgmtFee.includes('(만원)')) formatManwonInput(document.getElementById('regMgmtFee'));
+      document.getElementById('regLoan').value = p.loan || '';
+      document.getElementById('regParking').value = p.parking || '';
+      document.getElementById('regCreatedDate').value = p.createdDate || new Date().toISOString().slice(0, 10);
+
+      if (['즉시입주', '협의'].includes(p.moveIn)) {
+        document.getElementById('regMoveInSelect').value = p.moveIn;
+      } else if (p.moveIn) {
+        document.getElementById('regMoveInSelect').value = '직접입력';
+        document.getElementById('regMoveInCustom').value = p.moveIn;
+      }
+      handleMoveInPresetChange();
       handleTradeTypeChange();
+
+      document.getElementById('regSupplyArea').value = p.supplyArea || '';
+      if (p.supplyArea && !p.supplyArea.includes('㎡')) formatAreaInput(document.getElementById('regSupplyArea'));
+      document.getElementById('regExclusiveArea').value = p.exclusiveArea || '';
+      if (p.exclusiveArea && !p.exclusiveArea.includes('㎡')) formatAreaInput(document.getElementById('regExclusiveArea'));
+      document.getElementById('regRooms').value = p.rooms || '';
+      document.getElementById('regBathrooms').value = p.bathrooms || '';
+      if (p.floor) document.getElementById('regFloor').value = p.floor;
+      if (p.totalFloors) document.getElementById('regTotalFloors').value = p.totalFloors;
+      if (p.direction) document.getElementById('regDirection').value = p.direction;
+      if (p.hallway) document.getElementById('regHallway').value = p.hallway;
+
+      renderContactRows('landlord', (p.landlordContacts || ['', '', '']).map(autoFormatPhonesInText));
+      renderContactRows('tenant', (p.tenantContacts || ['', '', '']).map(autoFormatPhonesInText));
+      renderContactRows('agency', (p.agencyContacts || ['', '', '']).map(autoFormatPhonesInText));
+
+      const savedOpts = p.options || [];
+      OPTION_ITEMS.forEach((optName, idx) => {
+        const cb = document.getElementById(`opt_cb_${idx}`);
+        if (cb) cb.checked = savedOpts.includes(optName);
+      });
+      document.getElementById('regCustomOption').value = p.customOption || '';
+      state.draftPhotos = Array.isArray(p.photos) ? [...p.photos] : [];
+      renderPhotoPreviews();
+      document.getElementById('regMemo').value = autoFormatPhonesInText(p.memo || '');
+      updateSectionSummaries();
     };
 
     window.closeRegisterModal = function() {
@@ -1101,23 +1730,43 @@
       e.preventDefault();
       const editId = document.getElementById('editPropertyId').value;
       const existing = state.properties.find(x => x.id === editId);
+
       const item = {
-        id: editId || `p_${Date.now()}`,
+        id: editId || `${state.formRecordType === 'CUSTOMER' ? 'c' : 'p'}_${Date.now()}`,
+        recordType: existing?.recordType || state.formRecordType || 'PROPERTY',
         category: document.getElementById('regCategory').value,
         tradeType: document.getElementById('regTradeType').value,
         dong: document.getElementById('regDong').value,
         complexName: document.getElementById('regComplexName').value.trim(),
         unitInfo: document.getElementById('regUnitInfo').value.trim(),
-        deposit: Number(document.getElementById('regDeposit').value) || 0,
-        monthly: Number(document.getElementById('regMonthly').value) || 0,
-        salePrice: Number(document.getElementById('regSalePrice').value) || 0,
-        area: document.getElementById('regArea').value.trim(),
         status: document.getElementById('regStatus').value,
-        moveIn: document.getElementById('regMoveIn').value.trim(),
-        ownerName: document.getElementById('regOwnerName').value.trim(),
-        ownerPhone: document.getElementById('regOwnerPhone').value.trim(),
-        options: document.getElementById('regOptions').value.trim(),
-        memo: document.getElementById('regMemo').value.trim(),
+        preContractDate: document.getElementById('regPreContractDate').value,
+        mainContractDate: document.getElementById('regMainContractDate').value,
+        contractLandlord: autoFormatPhonesInText(document.getElementById('regContractLandlord').value.trim()),
+        contractTenant: autoFormatPhonesInText(document.getElementById('regContractTenant').value.trim()),
+        jointAgency: autoFormatPhonesInText(document.getElementById('regJointAgency').value.trim()),
+        depositText: document.getElementById('regDepositText').value.trim(),
+        monthlyText: document.getElementById('regMonthlyText').value.trim(),
+        mgmtFee: document.getElementById('regMgmtFee').value.trim(),
+        loan: document.getElementById('regLoan').value.trim(),
+        moveIn: getMoveInValue(),
+        parking: document.getElementById('regParking').value.trim(),
+        createdDate: document.getElementById('regCreatedDate').value,
+        supplyArea: document.getElementById('regSupplyArea').value.trim(),
+        exclusiveArea: document.getElementById('regExclusiveArea').value.trim(),
+        rooms: document.getElementById('regRooms').value.trim(),
+        bathrooms: document.getElementById('regBathrooms').value.trim(),
+        floor: document.getElementById('regFloor').value,
+        totalFloors: document.getElementById('regTotalFloors').value,
+        direction: document.getElementById('regDirection').value,
+        hallway: document.getElementById('regHallway').value,
+        landlordContacts: readContactRows('landlord').map(autoFormatPhonesInText),
+        tenantContacts: readContactRows('tenant').map(autoFormatPhonesInText),
+        agencyContacts: readContactRows('agency').map(autoFormatPhonesInText),
+        options: getCheckedOptions(),
+        customOption: document.getElementById('regCustomOption').value.trim(),
+        photos: state.draftPhotos,
+        memo: autoFormatPhonesInText(document.getElementById('regMemo').value.trim()),
         x: existing?.x ?? (20 + Math.floor(Math.random() * 65)),
         y: existing?.y ?? (22 + Math.floor(Math.random() * 58))
       };
@@ -1126,6 +1775,9 @@
         state.properties = state.properties.map(x => x.id === editId ? item : x);
       } else {
         state.properties.unshift(item);
+      }
+      if (item.recordType !== state.recordType) {
+        setListRecordMode(item.recordType);
       }
       closeRegisterModal();
       renderProperties();
@@ -1141,11 +1793,7 @@
     };
 
     window.openCustomerModal = function() {
-      renderCustomers();
-      const m = document.getElementById('customerModal');
-      m.classList.remove('hidden');
-      m.classList.add('flex');
-      lucide.createIcons();
+      openRegisterModal('CUSTOMER');
     };
 
     window.closeCustomerModal = function() {
@@ -1159,7 +1807,7 @@
       state.customers.unshift({
         id: `c_${Date.now()}`,
         name: document.getElementById('custName').value.trim(),
-        phone: document.getElementById('custPhone').value.trim(),
+        phone: autoFormatPhonesInText(document.getElementById('custPhone').value.trim()),
         need: document.getElementById('custNeed').value.trim(),
         createdAt: new Date().toLocaleDateString('ko-KR')
       });
@@ -1183,7 +1831,7 @@
       el.innerHTML = state.customers.map(c => `
         <div class="p-2.5 rounded-xl border border-slate-200 flex items-start justify-between gap-2">
           <div>
-            <div class="font-bold text-slate-900">${c.name} <span class="font-normal text-slate-500">${c.phone || ''}</span> <span class="text-[10px] text-slate-400">${c.createdAt}</span></div>
+            <div class="font-bold text-slate-900">${c.name} <span class="font-normal text-slate-500">${linkifyPhones(c.phone || '')}</span> <span class="text-[10px] text-slate-400">${c.createdAt}</span></div>
             <div class="text-slate-700 mt-0.5">${c.need}</div>
           </div>
           <button type="button" onclick="deleteCustomer('${c.id}')" class="text-rose-600 hover:bg-rose-50 px-2 py-0.5 rounded text-[11px] font-semibold">삭제</button>
@@ -1220,10 +1868,11 @@
 
     window.downloadExcelTemplate = function() {
       const rows = [{
-        매물종류: '아파트', 거래유형: '전세', 법정동: '역삼동', 단지명: '역삼래미안',
-        동호수층: '101동 802호', 보증금만원: 95000, 월세만원: 0, 매매가만원: 0,
-        면적: '84㎡', 진행상태: 'ACTIVE', 입주가능일: '즉시입주',
-        소유주명: '홍길동', 연락처: '010-0000-0000', 옵션: '에어컨, 주차1대', 메모: '샘플 행'
+        매물종류: '아파트', 거래유형: '월세', 법정동: '역삼동', 단지명: '역삼래미안',
+        상세주소: '101동 802호', 금액1: '5,000(만원)', 월세: '250(만원)', 관리비: '15(만원)', 융자금: '없음',
+        입주가능일: '즉시입주', 주차가능: '가능 (1대)', 전용면적: '84㎡(34평)', 공급면적: '112㎡(34평)',
+        방수: '3', 욕실수: '2', 해당층: '5층', 총층수: '15층', 방향: '남향', 복도구조: '계단식',
+        임대인연락처: '김OO 010-1234-5678', 메모: '샘플 행'
       }];
       const ws = XLSX.utils.json_to_sheet(rows);
       const wb = XLSX.utils.book_new();
@@ -1232,7 +1881,13 @@
     };
 
     window.exportExcel = function() {
-      const ws = XLSX.utils.json_to_sheet(state.properties);
+      const ws = XLSX.utils.json_to_sheet(state.properties.map(({ photos, ...rest }) => ({
+        ...rest,
+        landlordContacts: (rest.landlordContacts || []).filter(Boolean).join(' / '),
+        tenantContacts: (rest.tenantContacts || []).filter(Boolean).join(' / '),
+        agencyContacts: (rest.agencyContacts || []).filter(Boolean).join(' / '),
+        options: (rest.options || []).join(', ')
+      })));
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, '매물장부');
       XLSX.writeFile(wb, `강남부동산_매물장부_${new Date().toISOString().slice(0, 10)}.xlsx`);
@@ -1245,8 +1900,7 @@
       reader.onload = async evt => {
         const data = new Uint8Array(evt.target.result);
         const wb = XLSX.read(data, { type: 'array' });
-        const first = wb.Sheets[wb.SheetNames[0]];
-        const json = XLSX.utils.sheet_to_json(first);
+        const json = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]]);
         if (!Array.isArray(json) || !json.length) return;
         const mapped = json.map((r, i) => ({
           id: r.id || `imp_${Date.now()}_${i}`,
@@ -1254,17 +1908,30 @@
           tradeType: r.tradeType || r.거래유형 || '월세',
           dong: r.dong || r.법정동 || '역삼동',
           complexName: r.complexName || r.단지명 || '미기재',
-          unitInfo: r.unitInfo || r.동호수층 || '',
-          deposit: Number(r.deposit ?? r.보증금만원 ?? 0) || 0,
-          monthly: Number(r.monthly ?? r.월세만원 ?? 0) || 0,
-          salePrice: Number(r.salePrice ?? r.매매가만원 ?? 0) || 0,
-          area: r.area || r.면적 || '',
-          status: r.status || r.진행상태 || 'ACTIVE',
-          moveIn: r.moveIn || r.입주가능일 || '',
-          ownerName: r.ownerName || r.소유주명 || '',
-          ownerPhone: r.ownerPhone || r.연락처 || '',
-          options: r.options || r.옵션 || '',
-          memo: r.memo || r.메모 || '',
+          unitInfo: r.unitInfo || r.상세주소 || '',
+          status: r.status || 'ACTIVE',
+          depositText: String(r.depositText ?? r.금액1 ?? ''),
+          monthlyText: String(r.monthlyText ?? r.월세 ?? ''),
+          mgmtFee: String(r.mgmtFee ?? r.관리비 ?? ''),
+          loan: String(r.loan ?? r.융자금 ?? ''),
+          moveIn: r.moveIn || r.입주가능일 || '즉시입주',
+          parking: r.parking || r.주차가능 || '',
+          createdDate: r.createdDate || new Date().toISOString().slice(0, 10),
+          supplyArea: String(r.supplyArea ?? r.공급면적 ?? ''),
+          exclusiveArea: String(r.exclusiveArea ?? r.전용면적 ?? ''),
+          rooms: String(r.rooms ?? r.방수 ?? ''),
+          bathrooms: String(r.bathrooms ?? r.욕실수 ?? ''),
+          floor: r.floor || r.해당층 || '5층',
+          totalFloors: r.totalFloors || r.총층수 || '15층',
+          direction: r.direction || r.방향 || '남향',
+          hallway: r.hallway || r.복도구조 || '계단식',
+          landlordContacts: [autoFormatPhonesInText(String(r.임대인연락처 || '')), '', ''],
+          tenantContacts: ['', '', ''],
+          agencyContacts: ['', '', ''],
+          options: [],
+          customOption: '',
+          photos: [],
+          memo: autoFormatPhonesInText(String(r.memo || r.메모 || '')),
           x: 20 + ((i * 15) % 65),
           y: 22 + ((i * 19) % 58)
         }));
